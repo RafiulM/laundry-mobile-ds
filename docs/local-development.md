@@ -42,7 +42,7 @@ The API listens on every network interface. In development the app calls it on t
 | `TRUSTED_ORIGINS` | Optional browser origins (e.g. an Expo web build) allowed to call the API with cookies. |
 | `scheme`          | In `starter.config.json`: the app's deep-link scheme, trusted as the app's origin.      |
 
-In development the API also trusts Expo Go (`exp://…`). To move the API to port 4500, set `BETTER_AUTH_URL=http://localhost:4500` and restart `pnpm dev`. A one-off override from the shell also works, because shell values win over `.env.local`:
+The API trusts Expo Go (`exp://…`) in every environment, including the deployed production server. To move the API to port 4500, set `BETTER_AUTH_URL=http://localhost:4500` and restart `pnpm dev`. A one-off override from the shell also works, because shell values win over `.env.local`:
 
 ```sh
 BETTER_AUTH_URL=http://localhost:4500 pnpm dev

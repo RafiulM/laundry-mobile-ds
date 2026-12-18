@@ -6,7 +6,7 @@ See [Building the app](#building-the-app) for the mobile side.
 
 ## Origins
 
-Release builds of the app send `expo-origin: <scheme>://`, using the `scheme` in `starter.config.json`. The API trusts that scheme in every environment and `exp://` (Expo Go) only when `NODE_ENV=development`. Keep the scheme stable once the app is installed on devices: changing it breaks sign-in for older builds.
+Release builds of the app send `expo-origin: <scheme>://`, using the `scheme` in `starter.config.json`. The API trusts that scheme and `exp://` (Expo Go) in every environment, including production, so a phone running Expo Go can use the deployed API. Keep the scheme stable once the app is installed on devices: changing it breaks sign-in for older builds.
 
 `TRUSTED_ORIGINS` is only for browser clients (an Expo web build, an admin site). Leave it unset for a native-only app. A browser origin must be on the same site as the API (e.g. `app.example.com` and `api.example.com`): cross-site requests are refused.
 
@@ -27,7 +27,7 @@ TRUST_PROXY=1
 # MIGRATION_DATABASE_URL=postgresql://user:password@direct-host:5432/app
 ```
 
-`NODE_ENV=production` switches the API to JSON logs and removes the Expo Go origin. The Docker image sets it; set it yourself everywhere else. Use HTTPS for `BETTER_AUTH_URL`: release builds of iOS and Android refuse plain HTTP by default, and Better Auth marks cookies `Secure` on HTTPS.
+`NODE_ENV=production` switches the API to JSON logs and production rate limits. The Docker image sets it; set it yourself everywhere else. Use HTTPS for `BETTER_AUTH_URL`: release builds of iOS and Android refuse plain HTTP by default, and Better Auth marks cookies `Secure` on HTTPS.
 
 `TRUST_PROXY` matters: the API resolves the client IP from it and hands that IP to Better Auth for per-IP rate limits on sign-in/sign-up. Set the number of proxies in front of the API (usually `1`) or their subnets. The API refuses `true`, which would trust any `X-Forwarded-For` a client sends and let it choose the IP its attempts are counted under. Without a proxy, leave it unset (the socket address is used and client-supplied `X-Forwarded-For` is ignored).
 
@@ -80,7 +80,7 @@ The API uses one node-postgres pool with at most ten connections per process. Mu
 
 Built in: authenticated and origin-checked API routes, ownership filtered in SQL, sign-in/sign-up rate limits, 100 kB request bodies (including Better Auth's), `httpOnly` `SameSite=Lax` session cookies stored by the app in SecureStore, and helmet. Before launch, confirm:
 
-- [ ] `BETTER_AUTH_URL` is HTTPS and `NODE_ENV=production` is set (no Expo Go origin in production).
+- [ ] `BETTER_AUTH_URL` is HTTPS and `NODE_ENV=production` is set.
 - [ ] `TRUST_PROXY` matches your proxy hops, so rate limits see real client IPs.
 - [ ] `TRUSTED_ORIGINS` lists only browser origins you control, or is unset.
 - [ ] Several API instances share rate-limit storage (see [scaling](#connection-pooling-and-scaling)).
@@ -98,7 +98,7 @@ Store and internal builds use [EAS](https://docs.expo.dev/build/introduction/) a
 3. Set store identifiers: change the `com.ngodingpakeai` prefix in `apps/mobile/app.config.ts` to a reverse domain you own. Keep `scheme` (in `starter.config.json`) stable from the first release on.
 4. From `apps/mobile`: `npx eas-cli@latest init` once, then `npx eas-cli@latest build --profile preview` for an installable internal build, or `--profile production` for the stores; `npx eas-cli@latest submit` uploads a production build.
 
-Release builds trust only `<scheme>://` on the API (no Expo Go). Adding a library that Expo Go does not bundle means using development builds (`expo-dev-client`) from then on; see [mobile](mobile.md).
+The API trusts both `<scheme>://` and Expo Go's `exp://…` origins, so the same deployment works from release builds and Expo Go. Adding a library that Expo Go does not bundle means using development builds (`expo-dev-client`) from then on; see [mobile](mobile.md).
 
 ## Local Docker versus hosted data
 

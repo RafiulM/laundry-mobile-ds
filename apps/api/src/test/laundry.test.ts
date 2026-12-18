@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import request from "supertest";
 import { createApp } from "../app";
+import { auth } from "../lib/auth";
 import { agent, originHeader, setRole, signUp } from "./helpers";
 
 const app = createApp();
@@ -42,6 +43,25 @@ async function seedBasics(owner: ReturnType<typeof agent>) {
 }
 
 describe("Laundry API", () => {
+  it("trusts the Expo Go origin so the app can call a deployed API", async () => {
+    const context = await auth.$context;
+    expect(
+      context.isTrustedOrigin("exp://192.168.1.20:8081", {
+        allowRelativePaths: false,
+      }),
+    ).toBe(true);
+    expect(
+      context.isTrustedOrigin("exp://187.77.114.60:8081", {
+        allowRelativePaths: false,
+      }),
+    ).toBe(true);
+    expect(
+      context.isTrustedOrigin("https://evil.example", {
+        allowRelativePaths: false,
+      }),
+    ).toBe(false);
+  });
+
   it("requires a session for every app endpoint", async () => {
     expect((await request(app).get("/api/orders")).status).toBe(401);
     expect((await request(app).get("/api/customers")).status).toBe(401);
