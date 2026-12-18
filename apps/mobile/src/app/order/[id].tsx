@@ -216,7 +216,8 @@ export default function OrderDetailScreen() {
                   <Icon as={CalendarDays} size={13} className="mt-0.5 text-muted-foreground" />
                   <View className="flex-1 gap-0.5">
                     <Text className="text-[11px] text-muted-foreground">
-                      Diterima {formatDateTimeId(data.receivedAt)}
+                      Diterima {formatDateTimeId(data.receivedAt)} • dicatat{" "}
+                      {data.createdByName}
                     </Text>
                     <Text className="text-[11px] font-semibold text-foreground">
                       Estimasi selesai {formatDateTimeId(data.estimatedDoneAt)}

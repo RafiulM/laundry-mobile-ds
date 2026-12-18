@@ -75,6 +75,11 @@ function jakartaParts(value: string | Date) {
   };
 }
 
+export function jakartaDateKey(value: string | Date = new Date()) {
+  const p = jakartaParts(value);
+  return `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
+}
+
 export function rupiah(value: number) {
   const rounded = Math.round(Number.isFinite(value) ? value : 0);
   const sign = rounded < 0 ? "-" : "";

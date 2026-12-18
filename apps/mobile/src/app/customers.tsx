@@ -10,13 +10,13 @@ import { useRouter } from "expo-router";
 import {
   ChevronRight,
   MessageCircle,
+  Pencil,
   Plus,
   Search,
 } from "lucide-react-native";
 import { AppScreen, PageHeader } from "@/components/app-shell";
 import {
   AppButton,
-  Chip,
   Field,
   Notice,
   SectionTitle,
@@ -30,6 +30,7 @@ import {
   useCustomer,
   useCustomerOrders,
   useCustomers,
+  useUpdateCustomer,
 } from "@/features/laundry/hooks";
 import { errorMessage } from "@/lib/api/client";
 import {
@@ -44,8 +45,10 @@ export default function CustomersScreen() {
   const [q, setQ] = useState("");
   const customers = useCustomers(q);
   const create = useCreateCustomer();
+  const update = useUpdateCustomer();
 
   const [addOpen, setAddOpen] = useState(false);
+  const [editingId, setEditingId] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
@@ -64,13 +67,32 @@ export default function CustomersScreen() {
   }, [notice]);
 
   const list = customers.data?.data ?? [];
+  const saving = create.isPending || update.isPending;
 
   function openAdd() {
+    setEditingId("");
     setName("");
     setPhone("");
     setAddress("");
     setNotes("");
     setFormError("");
+    setAddOpen(true);
+  }
+
+  function openEdit(customer: {
+    id: string;
+    name: string;
+    phone: string;
+    address: string;
+    notes: string;
+  }) {
+    setEditingId(customer.id);
+    setName(customer.name);
+    setPhone(customer.phone);
+    setAddress(customer.address);
+    setNotes(customer.notes);
+    setFormError("");
+    setSelectedId("");
     setAddOpen(true);
   }
 
@@ -87,14 +109,28 @@ export default function CustomersScreen() {
     }
     setFormError("");
     try {
-      const created = await create.mutateAsync({
-        name: cleanName,
-        phone: cleanPhone,
-        address: address.trim(),
-        notes: notes.trim(),
-      });
-      setAddOpen(false);
-      setNotice(`${created.name} ditambahkan ke daftar pelanggan.`);
+      if (editingId) {
+        await update.mutateAsync({
+          id: editingId,
+          input: {
+            name: cleanName,
+            phone: cleanPhone,
+            address: address.trim(),
+            notes: notes.trim(),
+          },
+        });
+        setAddOpen(false);
+        setNotice(`${cleanName} berhasil diperbarui.`);
+      } else {
+        const created = await create.mutateAsync({
+          name: cleanName,
+          phone: cleanPhone,
+          address: address.trim(),
+          notes: notes.trim(),
+        });
+        setAddOpen(false);
+        setNotice(`${created.name} ditambahkan ke daftar pelanggan.`);
+      }
     } catch (err) {
       setFormError(errorMessage(err));
     }
@@ -198,8 +234,12 @@ export default function CustomersScreen() {
 
       <Sheet
         visible={addOpen}
-        title="Tambah pelanggan"
-        subtitle="Cukup nama dan nomor WhatsApp."
+        title={editingId ? "Edit pelanggan" : "Tambah pelanggan"}
+        subtitle={
+          editingId
+            ? "Perbarui kontak, alamat, atau catatan pelanggan."
+            : "Cukup nama dan nomor WhatsApp."
+        }
         onClose={() => setAddOpen(false)}
       >
         <Field
@@ -211,7 +251,7 @@ export default function CustomersScreen() {
             setFormError("");
           }}
           placeholder="Contoh: Dewi Lestari"
-          editable={!create.isPending}
+          editable={!saving}
         />
         <Field
           label="Nomor WhatsApp"
@@ -223,7 +263,7 @@ export default function CustomersScreen() {
           }}
           keyboardType="phone-pad"
           placeholder="0812-3456-7890"
-          editable={!create.isPending}
+          editable={!saving}
         />
         <Field
           label="Alamat (opsional)"
@@ -233,7 +273,7 @@ export default function CustomersScreen() {
           multiline
           numberOfLines={2}
           placeholder="Jl. Melati No. 8, Depok"
-          editable={!create.isPending}
+          editable={!saving}
         />
         <Field
           label="Catatan (opsional)"
@@ -243,13 +283,13 @@ export default function CustomersScreen() {
           multiline
           numberOfLines={2}
           placeholder="Contoh: pisahkan baju putih"
-          editable={!create.isPending}
+          editable={!saving}
         />
         {formError ? <Notice tone="error">{formError}</Notice> : null}
         <AppButton
-          title="Simpan pelanggan"
+          title={editingId ? "Simpan perubahan" : "Simpan pelanggan"}
           onPress={saveCustomer}
-          loading={create.isPending}
+          loading={create.isPending || update.isPending}
           testID="save-customer"
         />
       </Sheet>
@@ -283,10 +323,12 @@ export default function CustomersScreen() {
                 }}
                 className="flex-1"
               />
-              <Chip
-                label={`${profile.orderCount} order`}
-                className="bg-primary-soft"
-                textClassName="text-primary-strong"
+              <AppButton
+                title="Edit"
+                variant="outline"
+                size="sm"
+                icon={Pencil}
+                onPress={() => openEdit(profile)}
               />
             </View>
 

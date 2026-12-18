@@ -120,6 +120,58 @@ export default function HomeScreen() {
 
           <Panel>
             <SectionTitle
+              title="Ringkasan hari ini"
+              right={
+                <Text className="text-[10.5px] font-semibold text-muted-foreground">
+                  {formatDateId(data.today.date)}
+                </Text>
+              }
+            />
+            <View className="flex-row gap-2">
+              <View className="flex-1 gap-2">
+                <View className="gap-0.5 rounded-xl bg-muted p-3">
+                  <Text className="text-[10.5px] font-semibold text-muted-foreground">
+                    Order masuk
+                  </Text>
+                  <Text className="text-lg font-extrabold text-foreground">
+                    {data.today.orderCount} order
+                  </Text>
+                </View>
+                <View className="gap-0.5 rounded-xl bg-success-soft p-3">
+                  <Text className="text-[10.5px] font-semibold text-muted-foreground">
+                    Sudah dibayar
+                  </Text>
+                  <Text className="text-sm font-extrabold text-success">
+                    {rupiah(data.today.paidAmount)}
+                  </Text>
+                </View>
+              </View>
+              <View className="flex-1 gap-2">
+                <View className="gap-0.5 rounded-xl bg-muted p-3">
+                  <Text className="text-[10.5px] font-semibold text-muted-foreground">
+                    Total transaksi
+                  </Text>
+                  <Text className="text-sm font-extrabold text-foreground">
+                    {rupiah(data.today.revenue)}
+                  </Text>
+                </View>
+                <View className="gap-0.5 rounded-xl bg-warning-soft p-3">
+                  <Text className="text-[10.5px] font-semibold text-muted-foreground">
+                    Belum dibayar
+                  </Text>
+                  <Text className="text-sm font-extrabold text-warning">
+                    {rupiah(data.today.unpaidAmount)}
+                  </Text>
+                  <Text className="text-[10px] text-muted-foreground">
+                    {data.today.unpaidCount} order
+                  </Text>
+                </View>
+              </View>
+            </View>
+          </Panel>
+
+          <Panel>
+            <SectionTitle
               title="Omzet harian"
               right={
                 selectedDay ? (

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
-import { asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, ne, or, sql } from "drizzle-orm";
 import type { UserDto, UserRole } from "@starter/shared/types";
 import type {
   CreateUserInput,
@@ -9,6 +9,7 @@ import type {
 import { db } from "../db";
 import { account, session, user } from "../db/schema";
 import { HttpError } from "../lib/http-error";
+import { phoneCandidates, phoneDigits } from "../lib/phone";
 
 const userFields = {
   id: user.id,
@@ -50,6 +51,27 @@ function mapUser(row: UserRow): UserDto {
   };
 }
 
+async function ensurePhoneAvailable(phone: string, ignoreUserId?: string) {
+  if (!phoneDigits(phone)) return;
+  const matches = phoneCandidates(phone).map(
+    (candidate) =>
+      sql`regexp_replace(${user.phone}, '[^0-9]', '', 'g') = ${candidate}`,
+  );
+  const conditions = [or(...matches)!];
+  if (ignoreUserId) conditions.push(ne(user.id, ignoreUserId));
+  const [existing] = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(and(...conditions))
+    .limit(1);
+  if (existing)
+    throw new HttpError(
+      409,
+      "PHONE_TAKEN",
+      "Nomor HP sudah digunakan akun lain.",
+    );
+}
+
 export async function listUsers() {
   const rows = await db
     .select(userFields)
@@ -76,6 +98,7 @@ export async function createLaundryUser(input: {
     .limit(1);
   if (existing)
     throw new HttpError(409, "EMAIL_TAKEN", "Email sudah digunakan akun lain.");
+  await ensurePhoneAvailable(input.phone?.trim() ?? "");
 
   const userId = randomUUID();
   const passwordHash = await hashPassword(input.password);
@@ -165,6 +188,9 @@ export async function updateUser(
         "Minimal harus ada satu pemilik aktif.",
       );
   }
+
+  if (input.phone !== undefined)
+    await ensurePhoneAvailable(input.phone, targetId);
 
   const values: Partial<typeof user.$inferInsert> = {};
   if (input.name !== undefined) values.name = input.name;

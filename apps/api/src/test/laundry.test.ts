@@ -173,7 +173,7 @@ describe("Laundry API", () => {
     const created = await owner.post("/api/users").set(originHeader).send({
       name: "Karyawan Baru",
       email,
-      phone: "081277778888",
+      phone: "0812-7777-0000",
       password: "Staff-baru-123!",
       role: "staff",
     });
@@ -202,6 +202,56 @@ describe("Laundry API", () => {
       .set(originHeader)
       .send({ email, password: "Staff-baru-123!" });
     expect(blockedLogin.status).toBe(403);
+  });
+
+
+  it("resolves email-or-phone login only after the password matches", async () => {
+    const owner = await ownerAgent();
+    const email = `phone-${Date.now()}-${Math.floor(Math.random() * 1000)}@example.com`;
+    const created = await owner.post("/api/users").set(originHeader).send({
+      name: "Karyawan Telepon",
+      email,
+      phone: "0812-7777-8888",
+      password: "Staff-telepon-123!",
+      role: "staff",
+    });
+    expect(created.status).toBe(201);
+
+    const duplicatePhone = await owner.post("/api/users").set(originHeader).send({
+      name: "Duplikat",
+      email: `dup-${Date.now()}@example.com`,
+      phone: "0812-7777-8888",
+      password: "Staff-telepon-123!",
+      role: "staff",
+    });
+    expect(duplicatePhone.status).toBe(409);
+    expect(duplicatePhone.body.error.code).toBe("PHONE_TAKEN");
+
+    const resolved = await agent(app)
+      .post("/api/login/resolve")
+      .set(originHeader)
+      .send({ identifier: "0812-7777-8888", password: "Staff-telepon-123!" });
+    expect(resolved.status).toBe(200);
+    expect(resolved.body.data.email).toBe(email);
+
+    const international = await agent(app)
+      .post("/api/login/resolve")
+      .set(originHeader)
+      .send({ identifier: "6281277778888", password: "Staff-telepon-123!" });
+    expect(international.status).toBe(200);
+    expect(international.body.data.email).toBe(email);
+
+    const wrong = await agent(app)
+      .post("/api/login/resolve")
+      .set(originHeader)
+      .send({ identifier: "0812-7777-8888", password: "salah-sekali" });
+    expect(wrong.status).toBe(401);
+    expect(wrong.body.error.code).toBe("INVALID_CREDENTIALS");
+
+    const noOrigin = await agent(app)
+      .post("/api/login/resolve")
+      .send({ identifier: "0812-7777-8888", password: "Staff-telepon-123!" });
+    expect(noOrigin.status).toBe(403);
   });
 
   it("returns owner dashboard and reports with real aggregates", async () => {

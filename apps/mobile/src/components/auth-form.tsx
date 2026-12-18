@@ -6,15 +6,23 @@ import {
   View,
 } from "react-native";
 import { WashingMachine } from "lucide-react-native";
+import type { DataResponse } from "@starter/shared/types";
 import { AppButton, Field, Notice, Panel } from "@/components/ui-kit";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { ApiError, apiFetch } from "@/lib/api/client";
 import { authClient } from "@/lib/auth-client";
+
+function authErrorMessage(message: string) {
+  if (/banned/i.test(message))
+    return "Akun ini sudah dinonaktifkan. Hubungi pemilik outlet.";
+  return "Email/HP atau kata sandi salah. Coba lagi.";
+}
 
 // Sign-in only: this is an internal outlet app, so accounts are created by the
 // owner (or seeded) instead of a public sign-up screen.
 export function AuthForm() {
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -24,26 +32,43 @@ export function AuthForm() {
     setPending(true);
     setError("");
     try {
-      const result = await authClient.signIn.email({
-        email: email.trim().toLowerCase(),
-        password,
-      });
-      if (result.error) {
-        const message = result.error.message ?? "";
-        if (/banned/i.test(message)) {
-          setError("Akun ini sudah dinonaktifkan. Hubungi pemilik outlet.");
-        } else {
-          setError("Email atau kata sandi salah. Coba lagi.");
-        }
+      let email = identifier.trim().toLowerCase();
+      if (!email.includes("@")) {
+        // Phone login: verify the password and resolve the account email first,
+        // then use Better Auth's normal sign-in so Expo stores the cookie.
+        const resolved = await apiFetch<DataResponse<{ email: string }>>(
+          "/api/login/resolve",
+          {
+            method: "POST",
+            body: { identifier: identifier.trim(), password },
+          },
+        );
+        email = resolved.data.email;
       }
-    } catch {
-      setError("Tidak bisa terhubung ke server. Periksa koneksi lalu coba lagi.");
+      const result = await authClient.signIn.email({ email, password });
+      if (result.error) {
+        setError(authErrorMessage(result.error.message ?? ""));
+      }
+    } catch (err) {
+      if (err instanceof ApiError) {
+        if (err.code === "BANNED_USER") {
+          setError("Akun ini sudah dinonaktifkan. Hubungi pemilik outlet.");
+        } else if (err.code === "TOO_MANY_REQUESTS") {
+          setError("Terlalu banyak percobaan masuk. Coba lagi beberapa menit lagi.");
+        } else if (err.status === 401) {
+          setError("Email/HP atau kata sandi salah. Coba lagi.");
+        } else {
+          setError(err.message);
+        }
+      } else {
+        setError("Tidak bisa terhubung ke server. Periksa koneksi lalu coba lagi.");
+      }
     } finally {
       setPending(false);
     }
   }
 
-  const incomplete = !email.trim() || password.length < 1;
+  const incomplete = !identifier.trim() || password.length < 1;
 
   return (
     <KeyboardAvoidingView
@@ -74,19 +99,18 @@ export function AuthForm() {
 
         <Panel className="gap-4 p-4">
           <Field
-            label="Email"
-            labelId="login-email"
-            testID="email"
-            value={email}
+            label="Email atau nomor HP"
+            labelId="login-identifier"
+            testID="identifier"
+            value={identifier}
             onChangeText={(value) => {
-              setEmail(value);
+              setIdentifier(value);
               setError("");
             }}
             autoCapitalize="none"
-            autoComplete="email"
-            keyboardType="email-address"
-            textContentType="emailAddress"
-            placeholder="nama@outlet.id"
+            autoComplete="username"
+            textContentType="username"
+            placeholder="nama@outlet.id atau 0812…"
             maxLength={254}
             editable={!pending}
           />

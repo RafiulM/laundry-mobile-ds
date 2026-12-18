@@ -25,9 +25,22 @@ import {
   ACTIVE_STATUSES,
   NEXT_STATUS,
   ORDER_STATUS_LABELS,
+  jakartaDateKey,
 } from "@/lib/format";
 
 type FilterKey = "active" | OrderStatus | "done";
+type DateFilterKey = "all" | "today" | "yesterday" | "week";
+
+const DATE_FILTERS: Array<{ key: DateFilterKey; label: string }> = [
+  { key: "all", label: "Semua tanggal" },
+  { key: "today", label: "Hari ini" },
+  { key: "yesterday", label: "Kemarin" },
+  { key: "week", label: "7 hari" },
+];
+
+const TODAY_KEY = jakartaDateKey(new Date());
+const YESTERDAY_KEY = jakartaDateKey(new Date(Date.now() - 86_400_000));
+const SEVEN_DAYS_AGO_KEY = jakartaDateKey(new Date(Date.now() - 6 * 86_400_000));
 
 const FILTERS: Array<{ key: FilterKey; label: string }> = [
   { key: "active", label: "Aktif" },
@@ -44,6 +57,7 @@ export default function QueueScreen() {
   const updateStatus = useUpdateOrderStatus();
   const receipt = useReceipt();
   const [filter, setFilter] = useState<FilterKey>("active");
+  const [dateFilter, setDateFilter] = useState<DateFilterKey>("all");
   const [q, setQ] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -63,13 +77,21 @@ export default function QueueScreen() {
     return order.status === key;
   }
 
+  function matchesDate(order: OrderDto) {
+    if (dateFilter === "all") return true;
+    const key = jakartaDateKey(order.receivedAt);
+    if (dateFilter === "today") return key === TODAY_KEY;
+    if (dateFilter === "yesterday") return key === YESTERDAY_KEY;
+    return key >= SEVEN_DAYS_AGO_KEY && key <= TODAY_KEY;
+  }
+
   function countFor(key: FilterKey) {
-    return all.filter((order) => matchesFilter(order, key)).length;
+    return all.filter((order) => matchesFilter(order, key) && matchesDate(order)).length;
   }
 
   const query = q.trim().toLowerCase();
   const list = all
-    .filter((order) => matchesFilter(order, filter))
+    .filter((order) => matchesFilter(order, filter) && matchesDate(order))
     .filter((order) => {
       if (!query) return true;
       return (
@@ -156,6 +178,37 @@ export default function QueueScreen() {
                 }`}
               >
                 {item.label} ({countFor(item.key)})
+              </Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerClassName="gap-2 pr-4"
+      >
+        {DATE_FILTERS.map((item) => {
+          const selected = dateFilter === item.key;
+          return (
+            <Pressable
+              key={item.key}
+              onPress={() => setDateFilter(item.key)}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              className={`rounded-full px-3 py-1.5 ${
+                selected
+                  ? "bg-primary-soft"
+                  : "border border-border bg-card"
+              }`}
+            >
+              <Text
+                className={`text-[10.5px] font-semibold ${
+                  selected ? "text-primary-strong" : "text-muted-foreground"
+                }`}
+              >
+                {item.label}
               </Text>
             </Pressable>
           );

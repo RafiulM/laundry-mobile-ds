@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Info, Plus } from "lucide-react-native";
+import type { UserDto } from "@starter/shared/types";
+import { Info, Pencil, Plus } from "lucide-react-native";
 import { AppScreen, BackButton, PageHeader } from "@/components/app-shell";
 import {
   AppButton,
   Chip,
   Field,
   Notice,
+  Segmented,
   Sheet,
   ToggleSwitch,
 } from "@/components/ui-kit";
@@ -19,6 +21,7 @@ import {
   useUsers,
 } from "@/features/laundry/hooks";
 import { errorMessage } from "@/lib/api/client";
+import { authClient } from "@/lib/auth-client";
 import { initials } from "@/lib/format";
 
 export default function UsersScreen() {
@@ -35,6 +38,11 @@ export default function UsersScreen() {
   const [formError, setFormError] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [roleTarget, setRoleTarget] = useState<UserDto | null>(null);
+  const [roleValue, setRoleValue] = useState<"owner" | "staff">("staff");
+  const [roleError, setRoleError] = useState("");
+  const { data: session } = authClient.useSession();
+  const currentUserId = session?.user.id;
 
   useEffect(() => {
     if (!notice) return undefined;
@@ -104,6 +112,33 @@ export default function UsersScreen() {
     }
   }
 
+  function openRole(user: UserDto) {
+    setRoleTarget(user);
+    setRoleValue(user.role);
+    setRoleError("");
+  }
+
+  async function saveRole() {
+    if (!roleTarget) return;
+    if (roleValue === roleTarget.role) {
+      setRoleTarget(null);
+      return;
+    }
+    setRoleError("");
+    try {
+      await update.mutateAsync({
+        id: roleTarget.id,
+        input: { role: roleValue },
+      });
+      setNotice(
+        `${roleTarget.name} sekarang ${roleValue === "owner" ? "Pemilik" : "Karyawan"}.`,
+      );
+      setRoleTarget(null);
+    } catch (err) {
+      setRoleError(errorMessage(err));
+    }
+  }
+
   return (
     <AppScreen
       active="more"
@@ -150,8 +185,9 @@ export default function UsersScreen() {
             return (
               <View
                 key={item.id}
-                className="flex-row items-center gap-3 rounded-2xl border border-border bg-card p-3"
+                className="gap-2 rounded-2xl border border-border bg-card p-3"
               >
+                <View className="flex-row items-center gap-3">
                 <View
                   className={`size-9 items-center justify-center rounded-full ${
                     active ? "bg-primary-soft" : "bg-muted"
@@ -202,6 +238,24 @@ export default function UsersScreen() {
                     }
                   />
                 )}
+                </View>
+                {item.id !== currentUserId ? (
+                  <View className="flex-row items-center justify-between border-t border-border pt-2">
+                    <Text className="text-[10.5px] text-muted-foreground">
+                      {active ? "Akun aktif" : "Akses dinonaktifkan"}
+                    </Text>
+                    <Pressable
+                      onPress={() => openRole(item)}
+                      accessibilityRole="button"
+                      className="flex-row items-center gap-1 rounded-lg px-2 py-1 active:bg-muted"
+                    >
+                      <Icon as={Pencil} size={11} className="text-primary-strong" />
+                      <Text className="text-[10.5px] font-bold text-primary-strong">
+                        Ubah peran
+                      </Text>
+                    </Pressable>
+                  </View>
+                ) : null}
               </View>
             );
           })}
@@ -279,6 +333,32 @@ export default function UsersScreen() {
           onPress={submitUser}
           loading={create.isPending}
           testID="save-user"
+        />
+      </Sheet>
+
+      <Sheet
+        visible={Boolean(roleTarget)}
+        title={roleTarget ? `Ubah peran — ${roleTarget.name}` : "Ubah peran"}
+        subtitle="Pemilik bisa mengatur layanan, laporan, dan pengguna."
+        onClose={() => setRoleTarget(null)}
+      >
+        <Segmented
+          options={[
+            { key: "staff", label: "Karyawan" },
+            { key: "owner", label: "Pemilik" },
+          ]}
+          value={roleValue}
+          onChange={setRoleValue}
+        />
+        <Text className="text-[11px] leading-4 text-muted-foreground">
+          Karyawan fokus mencatat order, status cucian, dan pembayaran. Pemilik
+          mendapat menu layanan, laporan, pengaturan, dan pengguna.
+        </Text>
+        {roleError ? <Notice tone="error">{roleError}</Notice> : null}
+        <AppButton
+          title="Simpan peran"
+          onPress={saveRole}
+          loading={update.isPending}
         />
       </Sheet>
     </AppScreen>
