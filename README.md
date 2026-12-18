@@ -10,7 +10,16 @@ pnpm db:seed
 pnpm dev
 ```
 
-`pnpm db:seed` membuat akun pemilik + karyawan, 6 layanan, 8 pelanggan, dan 22 order contoh (lihat `apps/api/src/seed.ts`). Aplikasi mobile ada di Expo Go; login memakai email + kata sandi. Tidak ada pendaftaran publik.
+`pnpm db:seed` membuat akun pemilik + karyawan, 6 layanan, 8 pelanggan, dan 22 order contoh (lihat `apps/api/src/seed.ts`). Aplikasi mobile ada di Expo Go; login memakai email atau nomor HP + kata sandi. Tidak ada pendaftaran publik.
+
+### Akun demo
+
+| Peran | Nama | Email | Nomor HP | Kata sandi |
+| --- | --- | --- | --- | --- |
+| Pemilik | Yuni Lestari | `owner@kelolalaundry.id` | `0812-9000-1234` | `OwnerLaundry#2026` |
+| Karyawan | Rina Kusuma | `rina@kelolalaundry.id` | `0812-3456-7890` | `StaffLaundry#2026` |
+
+Kata sandi seed bisa dioverride lewat env `SEED_OWNER_PASSWORD` / `SEED_STAFF_PASSWORD` sebelum menjalankan seed pertama kali. Seed bersifat idempoten: akun dan data yang sudah ada tidak diduplikasi.
 
 ## Isi template
 
