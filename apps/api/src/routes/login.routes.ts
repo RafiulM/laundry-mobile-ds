@@ -68,7 +68,10 @@ loginRouter.post(
         .from(user)
         .innerJoin(
           account,
-          and(eq(account.userId, user.id), eq(account.providerId, "credential")),
+          and(
+            eq(account.userId, user.id),
+            eq(account.providerId, "credential"),
+          ),
         )
         .where(sql`lower(${user.email}) = ${identifier.toLowerCase()}`)
         .limit(1);

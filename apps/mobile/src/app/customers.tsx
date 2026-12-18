@@ -33,12 +33,7 @@ import {
   useUpdateCustomer,
 } from "@/features/laundry/hooks";
 import { errorMessage } from "@/lib/api/client";
-import {
-  formatShortDateId,
-  initials,
-  rupiah,
-  waLink,
-} from "@/lib/format";
+import { formatShortDateId, initials, rupiah, waLink } from "@/lib/format";
 
 export default function CustomersScreen() {
   const router = useRouter();
@@ -205,10 +200,16 @@ export default function CustomersScreen() {
                 </Text>
               </View>
               <View className="flex-1 gap-0.5">
-                <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
+                <Text
+                  className="text-sm font-bold text-foreground"
+                  numberOfLines={1}
+                >
                   {item.name}
                 </Text>
-                <Text className="text-[11px] text-muted-foreground" numberOfLines={1}>
+                <Text
+                  className="text-[11px] text-muted-foreground"
+                  numberOfLines={1}
+                >
                   {item.phone} • {item.orderCount} order
                 </Text>
                 <Text className="text-[10.5px] text-muted-foreground">
@@ -365,9 +366,7 @@ export default function CustomersScreen() {
                 <ActivityIndicator className="text-primary" />
               </View>
             ) : customerOrders.error ? (
-              <Notice tone="error">
-                {errorMessage(customerOrders.error)}
-              </Notice>
+              <Notice tone="error">{errorMessage(customerOrders.error)}</Notice>
             ) : (customerOrders.data?.data.length ?? 0) === 0 ? (
               <Text className="py-2 text-xs text-muted-foreground">
                 Pelanggan ini belum punya order.

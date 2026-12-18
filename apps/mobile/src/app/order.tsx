@@ -78,7 +78,9 @@ export default function OrderScreen() {
   const customers = useCustomers(customerQ);
   const createCustomer = useCreateCustomer();
 
-  const [selectedCustomer, setSelectedCustomer] = useState<CustomerDto | null>(null);
+  const [selectedCustomer, setSelectedCustomer] = useState<CustomerDto | null>(
+    null,
+  );
   const [items, setItems] = useState<CartItem[]>([]);
   const [discount, setDiscount] = useState("");
   const [notes, setNotes] = useState("");
@@ -101,7 +103,6 @@ export default function OrderScreen() {
   const [createdOrder, setCreatedOrder] = useState<OrderDto | null>(null);
   const [paymentWarning, setPaymentWarning] = useState("");
 
-
   const serviceList = useMemo(() => services.data ?? [], [services.data]);
   const serviceMap = useMemo(
     () => new Map(serviceList.map((service) => [service.id, service])),
@@ -112,7 +113,9 @@ export default function OrderScreen() {
   const subtotal = items.reduce((sum, item) => {
     const service = serviceMap.get(item.serviceId);
     if (!service) return sum;
-    return sum + Math.round(parseQuantity(item.quantity) * service.pricePerUnit);
+    return (
+      sum + Math.round(parseQuantity(item.quantity) * service.pricePerUnit)
+    );
   }, 0);
   const discountValue = parseNumber(discount);
   const total = Math.max(0, subtotal - discountValue);
@@ -238,7 +241,9 @@ export default function OrderScreen() {
         return;
       }
       if (payNow >= total) {
-        setError("Nominal DP harus kurang dari total. Pilih Lunas untuk bayar penuh.");
+        setError(
+          "Nominal DP harus kurang dari total. Pilih Lunas untuk bayar penuh.",
+        );
         return;
       }
     }
@@ -260,7 +265,11 @@ export default function OrderScreen() {
         try {
           order = await recordPayment.mutateAsync({
             id: order.id,
-            input: { amount: payNow, method, notes: "Pembayaran saat order dibuat" },
+            input: {
+              amount: payNow,
+              method,
+              notes: "Pembayaran saat order dibuat",
+            },
           });
         } catch (err) {
           warning = errorMessage(err);
@@ -325,7 +334,10 @@ export default function OrderScreen() {
               </Text>
             </View>
             <View className="flex-1 gap-0.5">
-              <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
+              <Text
+                className="text-sm font-bold text-foreground"
+                numberOfLines={1}
+              >
                 {selectedCustomer.name}
               </Text>
               <Text className="text-[11px] text-muted-foreground">
@@ -409,14 +421,16 @@ export default function OrderScreen() {
                       ) : null}
                     </View>
                     <Text className="text-[10.5px] text-muted-foreground">
-                      {rupiah(service.pricePerUnit)} / {UNIT_LABELS[service.unit]} •{" "}
-                      {rupiah(lineSubtotal)}
+                      {rupiah(service.pricePerUnit)} /{" "}
+                      {UNIT_LABELS[service.unit]} • {rupiah(lineSubtotal)}
                     </Text>
                   </View>
                   <View className="flex-row items-center gap-1">
                     <TextInput
                       value={item.quantity}
-                      onChangeText={(value) => setQuantity(item.serviceId, value)}
+                      onChangeText={(value) =>
+                        setQuantity(item.serviceId, value)
+                      }
                       keyboardType="decimal-pad"
                       accessibilityLabel={`Jumlah ${service.name}`}
                       className="h-9 w-14 rounded-lg border border-border bg-card text-center text-sm font-bold text-foreground"
@@ -651,7 +665,10 @@ export default function OrderScreen() {
                   </Text>
                 </View>
                 <View className="flex-1 gap-0.5">
-                  <Text className="text-xs font-bold text-foreground" numberOfLines={1}>
+                  <Text
+                    className="text-xs font-bold text-foreground"
+                    numberOfLines={1}
+                  >
                     {customer.name}
                   </Text>
                   <Text className="text-[10.5px] text-muted-foreground">
@@ -697,7 +714,9 @@ export default function OrderScreen() {
         ) : (
           <View className="gap-2">
             {activeServices.map((service) => {
-              const existing = items.find((item) => item.serviceId === service.id);
+              const existing = items.find(
+                (item) => item.serviceId === service.id,
+              );
               return (
                 <Pressable
                   key={service.id}
@@ -719,8 +738,8 @@ export default function OrderScreen() {
                       ) : null}
                     </View>
                     <Text className="text-[10.5px] text-muted-foreground">
-                      {rupiah(service.pricePerUnit)} / {UNIT_LABELS[service.unit]} •{" "}
-                      {service.estimatedDays} hari
+                      {rupiah(service.pricePerUnit)} /{" "}
+                      {UNIT_LABELS[service.unit]} • {service.estimatedDays} hari
                     </Text>
                   </View>
                   {existing ? (
@@ -742,7 +761,9 @@ export default function OrderScreen() {
       <Sheet
         visible={successOpen}
         title="Order berhasil disimpan"
-        subtitle={createdOrder ? `Kode order ${createdOrder.orderCode}` : undefined}
+        subtitle={
+          createdOrder ? `Kode order ${createdOrder.orderCode}` : undefined
+        }
         onClose={closeSuccess}
       >
         {createdOrder ? (
@@ -754,19 +775,23 @@ export default function OrderScreen() {
                   {rupiah(createdOrder.totalAmount)}
                 </Text>
                 <Text className="text-[11px] text-muted-foreground">
-                  {createdOrder.customer.name} • {createdOrder.items.length} layanan
+                  {createdOrder.customer.name} • {createdOrder.items.length}{" "}
+                  layanan
                 </Text>
               </View>
               <Chip
                 label={PAYMENT_STATUS_LABELS[createdOrder.paymentStatus]}
                 className={paymentChipClass(createdOrder.paymentStatus)}
-                textClassName={paymentChipClass(createdOrder.paymentStatus).split(" ")[1]}
+                textClassName={
+                  paymentChipClass(createdOrder.paymentStatus).split(" ")[1]
+                }
               />
             </View>
 
             {paymentWarning ? (
               <Notice tone="error">
-                Order tersimpan, tetapi pembayaran belum tercatat: {paymentWarning}
+                Order tersimpan, tetapi pembayaran belum tercatat:{" "}
+                {paymentWarning}
               </Notice>
             ) : null}
 
@@ -787,7 +812,11 @@ export default function OrderScreen() {
                 router.push(`/order/${orderId}`);
               }}
             />
-            <AppButton title="Order baru" variant="ghost" onPress={closeSuccess} />
+            <AppButton
+              title="Order baru"
+              variant="ghost"
+              onPress={closeSuccess}
+            />
           </>
         ) : null}
       </Sheet>

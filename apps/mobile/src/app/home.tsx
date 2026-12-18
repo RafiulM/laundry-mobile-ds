@@ -3,18 +3,10 @@ import { ActivityIndicator, Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
 import type { OrderDto } from "@starter/shared/types";
 import { AppScreen, PageHeader } from "@/components/app-shell";
-import {
-  Chip,
-  Notice,
-  Panel,
-  SectionTitle,
-} from "@/components/ui-kit";
+import { Chip, Notice, Panel, SectionTitle } from "@/components/ui-kit";
 import { OrderCard } from "@/features/laundry/components/order-card";
 import { Text } from "@/components/ui/text";
-import {
-  useDashboard,
-  useSettings,
-} from "@/features/laundry/hooks";
+import { useDashboard, useSettings } from "@/features/laundry/hooks";
 import { authClient } from "@/lib/auth-client";
 import { errorMessage } from "@/lib/api/client";
 import {
@@ -39,9 +31,9 @@ export default function HomeScreen() {
     ? Math.max(1, ...data.daily.map((day) => day.revenue))
     : 1;
   const selectedDay = data
-    ? data.daily.find((day) => day.date === selectedDate) ??
+    ? (data.daily.find((day) => day.date === selectedDate) ??
       data.daily.find((day) => day.date === data.today.date) ??
-      data.daily[data.daily.length - 1]
+      data.daily[data.daily.length - 1])
     : undefined;
 
   const firstName = session?.user.name?.split(" ")[0] ?? "Pemilik";

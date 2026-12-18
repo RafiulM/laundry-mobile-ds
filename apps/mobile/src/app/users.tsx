@@ -98,7 +98,11 @@ export default function UsersScreen() {
     }
   }
 
-  async function toggleActive(id: string, nextActive: boolean, displayName: string) {
+  async function toggleActive(
+    id: string,
+    nextActive: boolean,
+    displayName: string,
+  ) {
     setError("");
     try {
       await update.mutateAsync({ id, input: { isActive: nextActive } });
@@ -188,56 +192,63 @@ export default function UsersScreen() {
                 className="gap-2 rounded-2xl border border-border bg-card p-3"
               >
                 <View className="flex-row items-center gap-3">
-                <View
-                  className={`size-9 items-center justify-center rounded-full ${
-                    active ? "bg-primary-soft" : "bg-muted"
-                  }`}
-                >
-                  <Text
-                    className={`text-xs font-extrabold ${
-                      active ? "text-primary-strong" : "text-muted-foreground"
+                  <View
+                    className={`size-9 items-center justify-center rounded-full ${
+                      active ? "bg-primary-soft" : "bg-muted"
                     }`}
                   >
-                    {initials(item.name)}
-                  </Text>
-                </View>
-                <View className="flex-1 gap-0.5">
-                  <View className="flex-row items-center gap-1.5">
                     <Text
-                      className={`shrink text-sm font-bold ${
-                        active ? "text-foreground" : "text-muted-foreground"
+                      className={`text-xs font-extrabold ${
+                        active ? "text-primary-strong" : "text-muted-foreground"
                       }`}
+                    >
+                      {initials(item.name)}
+                    </Text>
+                  </View>
+                  <View className="flex-1 gap-0.5">
+                    <View className="flex-row items-center gap-1.5">
+                      <Text
+                        className={`shrink text-sm font-bold ${
+                          active ? "text-foreground" : "text-muted-foreground"
+                        }`}
+                        numberOfLines={1}
+                      >
+                        {item.name}
+                      </Text>
+                      <Chip
+                        label={isOwner ? "Pemilik" : "Karyawan"}
+                        className={isOwner ? "bg-primary-soft" : "bg-muted"}
+                        textClassName={
+                          isOwner
+                            ? "text-primary-strong"
+                            : "text-muted-foreground"
+                        }
+                      />
+                    </View>
+                    <Text
+                      className="text-[11px] text-muted-foreground"
                       numberOfLines={1}
                     >
-                      {item.name}
+                      {item.phone
+                        ? `${item.email} • ${item.phone}`
+                        : item.email}
                     </Text>
+                  </View>
+                  {isOwner ? (
                     <Chip
-                      label={isOwner ? "Pemilik" : "Karyawan"}
-                      className={isOwner ? "bg-primary-soft" : "bg-muted"}
-                      textClassName={
-                        isOwner ? "text-primary-strong" : "text-muted-foreground"
+                      label={active ? "Utama" : "Nonaktif"}
+                      className="bg-muted"
+                      textClassName="text-muted-foreground"
+                    />
+                  ) : (
+                    <ToggleSwitch
+                      checked={active}
+                      label={`${active ? "Nonaktifkan" : "Aktifkan"} ${item.name}`}
+                      onToggle={() =>
+                        void toggleActive(item.id, !active, item.name)
                       }
                     />
-                  </View>
-                  <Text className="text-[11px] text-muted-foreground" numberOfLines={1}>
-                    {item.phone ? `${item.email} • ${item.phone}` : item.email}
-                  </Text>
-                </View>
-                {isOwner ? (
-                  <Chip
-                    label={active ? "Utama" : "Nonaktif"}
-                    className="bg-muted"
-                    textClassName="text-muted-foreground"
-                  />
-                ) : (
-                  <ToggleSwitch
-                    checked={active}
-                    label={`${active ? "Nonaktifkan" : "Aktifkan"} ${item.name}`}
-                    onToggle={() =>
-                      void toggleActive(item.id, !active, item.name)
-                    }
-                  />
-                )}
+                  )}
                 </View>
                 {item.id !== currentUserId ? (
                   <View className="flex-row items-center justify-between border-t border-border pt-2">
@@ -249,7 +260,11 @@ export default function UsersScreen() {
                       accessibilityRole="button"
                       className="flex-row items-center gap-1 rounded-lg px-2 py-1 active:bg-muted"
                     >
-                      <Icon as={Pencil} size={11} className="text-primary-strong" />
+                      <Icon
+                        as={Pencil}
+                        size={11}
+                        className="text-primary-strong"
+                      />
                       <Text className="text-[10.5px] font-bold text-primary-strong">
                         Ubah peran
                       </Text>

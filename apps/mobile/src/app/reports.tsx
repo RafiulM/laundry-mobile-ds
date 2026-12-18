@@ -46,11 +46,7 @@ export default function ReportsScreen() {
         subtitle="Rekap pendapatan, order, dan layanan terpopuler."
       />
 
-      <Segmented
-        options={PERIOD_OPTIONS}
-        value={period}
-        onChange={setPeriod}
-      />
+      <Segmented options={PERIOD_OPTIONS} value={period} onChange={setPeriod} />
 
       {report.isPending ? (
         <View className="items-center py-16">
@@ -109,7 +105,8 @@ export default function ReportsScreen() {
             />
             <View className="h-32 flex-row items-end gap-2">
               {data.series.map((point) => {
-                const highlight = point.amount === maxAmount && point.amount > 0;
+                const highlight =
+                  point.amount === maxAmount && point.amount > 0;
                 const barHeight = Math.max(
                   8,
                   Math.round((point.amount / maxAmount) * 84),
@@ -121,7 +118,9 @@ export default function ReportsScreen() {
                   >
                     <Text
                       className={`text-[9.5px] font-semibold ${
-                        highlight ? "text-primary-strong" : "text-muted-foreground"
+                        highlight
+                          ? "text-primary-strong"
+                          : "text-muted-foreground"
                       }`}
                       numberOfLines={1}
                     >

@@ -37,9 +37,7 @@ const STAFF = {
   password: process.env.SEED_STAFF_PASSWORD ?? "StaffLaundry#2026",
 };
 
-async function ensureUser(
-  input: typeof OWNER & { role: "owner" | "staff" },
-) {
+async function ensureUser(input: typeof OWNER & { role: "owner" | "staff" }) {
   const [existing] = await db
     .select({ id: user.id })
     .from(user)
@@ -51,8 +49,12 @@ async function ensureUser(
   return created.id;
 }
 
-async function countRows(table: typeof services | typeof customers | typeof orders) {
-  const [row] = await db.select({ count: sql<number>`count(*)::int` }).from(table);
+async function countRows(
+  table: typeof services | typeof customers | typeof orders,
+) {
+  const [row] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(table);
   return row?.count ?? 0;
 }
 
@@ -89,13 +91,28 @@ async function seed() {
     const base = Date.now() - 120_000;
     await db.insert(customers).values(
       [
-        ["Dewi Lestari", "081234567890", "Jl. Melati No. 8, Depok", "Pelanggan langganan"],
+        [
+          "Dewi Lestari",
+          "081234567890",
+          "Jl. Melati No. 8, Depok",
+          "Pelanggan langganan",
+        ],
         ["Budi Santoso", "081298765432", "Jl. Kenanga No. 3, Depok", ""],
-        ["Siti Rahmawati", "081399887766", "Perumahan Griya Asri Blok C2", "Minta notifikasi WhatsApp"],
+        [
+          "Siti Rahmawati",
+          "081399887766",
+          "Perumahan Griya Asri Blok C2",
+          "Minta notifikasi WhatsApp",
+        ],
         ["Andi Wijaya", "081377665544", "Jl. Mawar No. 12, Depok", ""],
         ["Rani Saputra", "081222223333", "Jl. Anggrek No. 5, Depok", ""],
         ["Maya Putri", "081355556666", "Jl. Cempaka No. 9, Depok", ""],
-        ["Agus Setiawan", "081344447777", "Jl. Dahlia No. 2, Depok", "Cuci terpisah"],
+        [
+          "Agus Setiawan",
+          "081344447777",
+          "Jl. Dahlia No. 2, Depok",
+          "Cuci terpisah",
+        ],
         ["Lina Marlina", "081366668888", "Jl. Flamboyan No. 7, Depok", ""],
       ].map(([name, phone, address, notes], index) => ({
         name,
@@ -127,40 +144,279 @@ async function seed() {
       customer: number;
       items: Array<[number, number]>;
       discount?: number;
-      status: "received" | "washing" | "ironing" | "ready" | "picked_up" | "cancelled";
+      status:
+        | "received"
+        | "washing"
+        | "ironing"
+        | "ready"
+        | "picked_up"
+        | "cancelled";
       payment: "unpaid" | "partial" | "paid";
       method?: "cash" | "transfer";
       notes?: string;
     }> = [
-      { daysAgo: 0, hour: 8, minute: 5, customer: 0, items: [[0, 3]], status: "ready", payment: "partial", method: "cash", notes: "Pisahkan baju putih" },
-      { daysAgo: 0, hour: 8, minute: 30, customer: 1, items: [[1, 4]], status: "washing", payment: "unpaid" },
-      { daysAgo: 0, hour: 9, minute: 10, customer: 2, items: [[3, 2]], status: "received", payment: "paid", method: "transfer" },
-      { daysAgo: 0, hour: 9, minute: 45, customer: 3, items: [[4, 3]], status: "ironing", payment: "unpaid" },
-      { daysAgo: 0, hour: 10, minute: 15, customer: 4, items: [[0, 2], [4, 1]], status: "ready", payment: "paid", method: "cash" },
-      { daysAgo: 0, hour: 7, minute: 20, customer: 5, items: [[2, 4]], status: "picked_up", payment: "paid", method: "cash" },
-      { daysAgo: 1, hour: 9, minute: 0, customer: 6, items: [[1, 5], [2, 2]], status: "picked_up", payment: "paid", method: "transfer" },
-      { daysAgo: 1, hour: 11, minute: 30, customer: 7, items: [[3, 3]], status: "ready", payment: "partial", method: "cash" },
-      { daysAgo: 1, hour: 14, minute: 0, customer: 0, items: [[0, 5]], status: "picked_up", payment: "paid", method: "cash" },
-      { daysAgo: 2, hour: 8, minute: 45, customer: 2, items: [[0, 4], [1, 1]], status: "picked_up", payment: "paid", method: "cash" },
-      { daysAgo: 2, hour: 13, minute: 15, customer: 1, items: [[4, 4]], status: "picked_up", payment: "paid", method: "transfer" },
-      { daysAgo: 3, hour: 10, minute: 0, customer: 5, items: [[2, 6]], status: "picked_up", payment: "paid", method: "cash" },
-      { daysAgo: 3, hour: 15, minute: 20, customer: 4, items: [[0, 2]], status: "cancelled", payment: "unpaid" },
-      { daysAgo: 4, hour: 9, minute: 30, customer: 3, items: [[3, 1], [4, 2]], status: "picked_up", payment: "paid", method: "cash" },
-      { daysAgo: 4, hour: 16, minute: 0, customer: 6, items: [[0, 4]], status: "picked_up", payment: "paid", method: "cash" },
-      { daysAgo: 5, hour: 10, minute: 30, customer: 7, items: [[1, 3]], status: "picked_up", payment: "paid", method: "cash" },
-      { daysAgo: 5, hour: 13, minute: 15, customer: 2, items: [[0, 6], [4, 2]], status: "picked_up", payment: "paid", method: "cash" },
-      { daysAgo: 6, hour: 9, minute: 45, customer: 0, items: [[1, 5], [3, 2]], status: "picked_up", payment: "paid", method: "transfer" },
-      { daysAgo: 7, hour: 11, minute: 0, customer: 6, items: [[2, 6], [4, 3]], status: "picked_up", payment: "paid", method: "cash" },
-      { daysAgo: 8, hour: 14, minute: 20, customer: 1, items: [[0, 8], [1, 3]], status: "picked_up", payment: "paid", method: "cash" },
-      { daysAgo: 9, hour: 10, minute: 15, customer: 3, items: [[3, 4], [4, 2]], status: "picked_up", payment: "paid", method: "cash" },
-      { daysAgo: 10, hour: 15, minute: 30, customer: 4, items: [[5, 1]], status: "picked_up", payment: "paid", method: "cash" },
+      {
+        daysAgo: 0,
+        hour: 8,
+        minute: 5,
+        customer: 0,
+        items: [[0, 3]],
+        status: "ready",
+        payment: "partial",
+        method: "cash",
+        notes: "Pisahkan baju putih",
+      },
+      {
+        daysAgo: 0,
+        hour: 8,
+        minute: 30,
+        customer: 1,
+        items: [[1, 4]],
+        status: "washing",
+        payment: "unpaid",
+      },
+      {
+        daysAgo: 0,
+        hour: 9,
+        minute: 10,
+        customer: 2,
+        items: [[3, 2]],
+        status: "received",
+        payment: "paid",
+        method: "transfer",
+      },
+      {
+        daysAgo: 0,
+        hour: 9,
+        minute: 45,
+        customer: 3,
+        items: [[4, 3]],
+        status: "ironing",
+        payment: "unpaid",
+      },
+      {
+        daysAgo: 0,
+        hour: 10,
+        minute: 15,
+        customer: 4,
+        items: [
+          [0, 2],
+          [4, 1],
+        ],
+        status: "ready",
+        payment: "paid",
+        method: "cash",
+      },
+      {
+        daysAgo: 0,
+        hour: 7,
+        minute: 20,
+        customer: 5,
+        items: [[2, 4]],
+        status: "picked_up",
+        payment: "paid",
+        method: "cash",
+      },
+      {
+        daysAgo: 1,
+        hour: 9,
+        minute: 0,
+        customer: 6,
+        items: [
+          [1, 5],
+          [2, 2],
+        ],
+        status: "picked_up",
+        payment: "paid",
+        method: "transfer",
+      },
+      {
+        daysAgo: 1,
+        hour: 11,
+        minute: 30,
+        customer: 7,
+        items: [[3, 3]],
+        status: "ready",
+        payment: "partial",
+        method: "cash",
+      },
+      {
+        daysAgo: 1,
+        hour: 14,
+        minute: 0,
+        customer: 0,
+        items: [[0, 5]],
+        status: "picked_up",
+        payment: "paid",
+        method: "cash",
+      },
+      {
+        daysAgo: 2,
+        hour: 8,
+        minute: 45,
+        customer: 2,
+        items: [
+          [0, 4],
+          [1, 1],
+        ],
+        status: "picked_up",
+        payment: "paid",
+        method: "cash",
+      },
+      {
+        daysAgo: 2,
+        hour: 13,
+        minute: 15,
+        customer: 1,
+        items: [[4, 4]],
+        status: "picked_up",
+        payment: "paid",
+        method: "transfer",
+      },
+      {
+        daysAgo: 3,
+        hour: 10,
+        minute: 0,
+        customer: 5,
+        items: [[2, 6]],
+        status: "picked_up",
+        payment: "paid",
+        method: "cash",
+      },
+      {
+        daysAgo: 3,
+        hour: 15,
+        minute: 20,
+        customer: 4,
+        items: [[0, 2]],
+        status: "cancelled",
+        payment: "unpaid",
+      },
+      {
+        daysAgo: 4,
+        hour: 9,
+        minute: 30,
+        customer: 3,
+        items: [
+          [3, 1],
+          [4, 2],
+        ],
+        status: "picked_up",
+        payment: "paid",
+        method: "cash",
+      },
+      {
+        daysAgo: 4,
+        hour: 16,
+        minute: 0,
+        customer: 6,
+        items: [[0, 4]],
+        status: "picked_up",
+        payment: "paid",
+        method: "cash",
+      },
+      {
+        daysAgo: 5,
+        hour: 10,
+        minute: 30,
+        customer: 7,
+        items: [[1, 3]],
+        status: "picked_up",
+        payment: "paid",
+        method: "cash",
+      },
+      {
+        daysAgo: 5,
+        hour: 13,
+        minute: 15,
+        customer: 2,
+        items: [
+          [0, 6],
+          [4, 2],
+        ],
+        status: "picked_up",
+        payment: "paid",
+        method: "cash",
+      },
+      {
+        daysAgo: 6,
+        hour: 9,
+        minute: 45,
+        customer: 0,
+        items: [
+          [1, 5],
+          [3, 2],
+        ],
+        status: "picked_up",
+        payment: "paid",
+        method: "transfer",
+      },
+      {
+        daysAgo: 7,
+        hour: 11,
+        minute: 0,
+        customer: 6,
+        items: [
+          [2, 6],
+          [4, 3],
+        ],
+        status: "picked_up",
+        payment: "paid",
+        method: "cash",
+      },
+      {
+        daysAgo: 8,
+        hour: 14,
+        minute: 20,
+        customer: 1,
+        items: [
+          [0, 8],
+          [1, 3],
+        ],
+        status: "picked_up",
+        payment: "paid",
+        method: "cash",
+      },
+      {
+        daysAgo: 9,
+        hour: 10,
+        minute: 15,
+        customer: 3,
+        items: [
+          [3, 4],
+          [4, 2],
+        ],
+        status: "picked_up",
+        payment: "paid",
+        method: "cash",
+      },
+      {
+        daysAgo: 10,
+        hour: 15,
+        minute: 30,
+        customer: 4,
+        items: [[5, 1]],
+        status: "picked_up",
+        payment: "paid",
+        method: "cash",
+      },
     ];
-    const progression = ["received", "washing", "ironing", "ready", "picked_up"] as const;
+    const progression = [
+      "received",
+      "washing",
+      "ironing",
+      "ready",
+      "picked_up",
+    ] as const;
 
     for (const definition of definitions) {
       const anchor = addDays(startOfJakartaDay(today), -definition.daysAgo);
       const dateKey = jakartaDateString(anchor);
-      const receivedAt = new Date(anchor.getTime() + definition.hour * 3_600_000 + definition.minute * 60_000);
+      const receivedAt = new Date(
+        anchor.getTime() +
+          definition.hour * 3_600_000 +
+          definition.minute * 60_000,
+      );
       const sequence = (dayCounters.get(dateKey) ?? 0) + 1;
       dayCounters.set(dateKey, sequence);
       const orderCode = `KLD-${dateKey.slice(5).replace("-", "")}-${String(sequence).padStart(3, "0")}`;
@@ -192,7 +448,10 @@ async function seed() {
           ? (["received", "cancelled"] as const)
           : progression.slice(0, progression.indexOf(definition.status) + 1);
       const logTimes = steps.map(
-        (_, index) => new Date(Math.min(Date.now(), receivedAt.getTime() + index * 2 * 3_600_000)),
+        (_, index) =>
+          new Date(
+            Math.min(Date.now(), receivedAt.getTime() + index * 2 * 3_600_000),
+          ),
       );
       const lastLogTime = logTimes[logTimes.length - 1];
 
@@ -214,13 +473,13 @@ async function seed() {
           createdAt: receivedAt,
           updatedAt: lastLogTime,
         });
-        await tx
-          .insert(orderItems)
-          .values(items.map((item, index) => ({
+        await tx.insert(orderItems).values(
+          items.map((item, index) => ({
             ...item,
             orderId,
             createdAt: new Date(receivedAt.getTime() + index * 1000),
-          })));
+          })),
+        );
         for (let index = 0; index < steps.length; index += 1) {
           await tx.insert(orderStatusLogs).values({
             orderId,
@@ -230,7 +489,10 @@ async function seed() {
             changedAt: logTimes[index],
           });
         }
-        if (definition.payment !== "unpaid" && definition.status !== "cancelled") {
+        if (
+          definition.payment !== "unpaid" &&
+          definition.status !== "cancelled"
+        ) {
           const amount =
             definition.payment === "paid"
               ? totalAmount

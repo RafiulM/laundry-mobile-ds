@@ -152,12 +152,15 @@ export async function updateUser(
     .from(user)
     .where(eq(user.id, targetId))
     .limit(1);
-  if (!target) throw new HttpError(404, "NOT_FOUND", "Pengguna tidak ditemukan.");
+  if (!target)
+    throw new HttpError(404, "NOT_FOUND", "Pengguna tidak ditemukan.");
 
-  const currentRole: UserRole =
-    (target.role ?? "").split(",").map((part) => part.trim()).includes("owner")
-      ? "owner"
-      : "staff";
+  const currentRole: UserRole = (target.role ?? "")
+    .split(",")
+    .map((part) => part.trim())
+    .includes("owner")
+    ? "owner"
+    : "staff";
   const currentActive = target.isActive && !target.banned;
   const nextRole = input.role ?? currentRole;
   const nextActive = input.isActive ?? currentActive;
@@ -172,14 +175,16 @@ export async function updateUser(
       "Tidak bisa menonaktifkan atau mengubah peran akun sendiri.",
     );
 
-  if (currentRole === "owner" && (nextRole !== "owner" || nextActive === false)) {
+  if (
+    currentRole === "owner" &&
+    (nextRole !== "owner" || nextActive === false)
+  ) {
     const owners = await db
       .select(userFields)
       .from(user)
       .where(sql`${user.role} like '%owner%'`);
     const otherActiveOwner = owners.some(
-      (owner) =>
-        owner.id !== targetId && owner.isActive && !owner.banned,
+      (owner) => owner.id !== targetId && owner.isActive && !owner.banned,
     );
     if (!otherActiveOwner)
       throw new HttpError(
@@ -209,7 +214,8 @@ export async function updateUser(
       .set(values)
       .where(eq(user.id, targetId))
       .returning(userFields);
-    if (!nextActive) await tx.delete(session).where(eq(session.userId, targetId));
+    if (!nextActive)
+      await tx.delete(session).where(eq(session.userId, targetId));
     return result;
   });
   return mapUser(updated);

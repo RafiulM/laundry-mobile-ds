@@ -31,15 +31,12 @@ async function seedBasics(owner: ReturnType<typeof agent>) {
       isActive: true,
     });
   expect(service.status).toBe(201);
-  const customer = await owner
-    .post("/api/customers")
-    .set(originHeader)
-    .send({
-      name: "Pelanggan Uji",
-      phone: "081200001111",
-      address: "Jl. Uji",
-      notes: "",
-    });
+  const customer = await owner.post("/api/customers").set(originHeader).send({
+    name: "Pelanggan Uji",
+    phone: "081200001111",
+    address: "Jl. Uji",
+    notes: "",
+  });
   expect(customer.status).toBe(201);
   return { service: service.body.data, customer: customer.body.data };
 }
@@ -57,8 +54,12 @@ describe("Laundry API", () => {
     const staff = await staffAgent();
     const { customer } = await seedBasics(owner);
 
-    expect((await staff.get("/api/dashboard").set(originHeader)).status).toBe(403);
-    expect((await staff.get("/api/reports").set(originHeader)).status).toBe(403);
+    expect((await staff.get("/api/dashboard").set(originHeader)).status).toBe(
+      403,
+    );
+    expect((await staff.get("/api/reports").set(originHeader)).status).toBe(
+      403,
+    );
     expect((await staff.get("/api/users").set(originHeader)).status).toBe(403);
     expect(
       (
@@ -187,7 +188,9 @@ describe("Laundry API", () => {
       .set(originHeader)
       .send({ email, password: "Staff-baru-123!" });
     expect(login.status).toBe(200);
-    expect((await staffLogin.get("/api/orders").set(originHeader)).status).toBe(200);
+    expect((await staffLogin.get("/api/orders").set(originHeader)).status).toBe(
+      200,
+    );
 
     const deactivated = await owner
       .patch(`/api/users/${created.body.data.id}`)
@@ -196,14 +199,15 @@ describe("Laundry API", () => {
     expect(deactivated.status).toBe(200);
     expect(deactivated.body.data.isActive).toBe(false);
 
-    expect((await staffLogin.get("/api/orders").set(originHeader)).status).toBe(401);
+    expect((await staffLogin.get("/api/orders").set(originHeader)).status).toBe(
+      401,
+    );
     const blockedLogin = await agent(app)
       .post("/api/auth/sign-in/email")
       .set(originHeader)
       .send({ email, password: "Staff-baru-123!" });
     expect(blockedLogin.status).toBe(403);
   });
-
 
   it("resolves email-or-phone login only after the password matches", async () => {
     const owner = await ownerAgent();
@@ -217,13 +221,16 @@ describe("Laundry API", () => {
     });
     expect(created.status).toBe(201);
 
-    const duplicatePhone = await owner.post("/api/users").set(originHeader).send({
-      name: "Duplikat",
-      email: `dup-${Date.now()}@example.com`,
-      phone: "0812-7777-8888",
-      password: "Staff-telepon-123!",
-      role: "staff",
-    });
+    const duplicatePhone = await owner
+      .post("/api/users")
+      .set(originHeader)
+      .send({
+        name: "Duplikat",
+        email: `dup-${Date.now()}@example.com`,
+        phone: "0812-7777-8888",
+        password: "Staff-telepon-123!",
+        role: "staff",
+      });
     expect(duplicatePhone.status).toBe(409);
     expect(duplicatePhone.body.error.code).toBe("PHONE_TAKEN");
 

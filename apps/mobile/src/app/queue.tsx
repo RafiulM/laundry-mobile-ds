@@ -40,7 +40,9 @@ const DATE_FILTERS: Array<{ key: DateFilterKey; label: string }> = [
 
 const TODAY_KEY = jakartaDateKey(new Date());
 const YESTERDAY_KEY = jakartaDateKey(new Date(Date.now() - 86_400_000));
-const SEVEN_DAYS_AGO_KEY = jakartaDateKey(new Date(Date.now() - 6 * 86_400_000));
+const SEVEN_DAYS_AGO_KEY = jakartaDateKey(
+  new Date(Date.now() - 6 * 86_400_000),
+);
 
 const FILTERS: Array<{ key: FilterKey; label: string }> = [
   { key: "active", label: "Aktif" },
@@ -86,7 +88,9 @@ export default function QueueScreen() {
   }
 
   function countFor(key: FilterKey) {
-    return all.filter((order) => matchesFilter(order, key) && matchesDate(order)).length;
+    return all.filter(
+      (order) => matchesFilter(order, key) && matchesDate(order),
+    ).length;
   }
 
   const query = q.trim().toLowerCase();
@@ -167,9 +171,7 @@ export default function QueueScreen() {
               accessibilityRole="button"
               accessibilityState={{ selected }}
               className={`flex-row items-center gap-1 rounded-full px-3 py-1.5 ${
-                selected
-                  ? "bg-primary"
-                  : "border border-border bg-card"
+                selected ? "bg-primary" : "border border-border bg-card"
               }`}
             >
               <Text
@@ -198,9 +200,7 @@ export default function QueueScreen() {
               accessibilityRole="button"
               accessibilityState={{ selected }}
               className={`rounded-full px-3 py-1.5 ${
-                selected
-                  ? "bg-primary-soft"
-                  : "border border-border bg-card"
+                selected ? "bg-primary-soft" : "border border-border bg-card"
               }`}
             >
               <Text
@@ -241,10 +241,8 @@ export default function QueueScreen() {
             const next = NEXT_STATUS[order.status];
             const updating =
               updateStatus.isPending && updateStatus.variables?.id === order.id;
-            const sending =
-              receipt.isPending && receipt.variables === order.id;
-            const hasFooter =
-              Boolean(next) || order.status === "ready";
+            const sending = receipt.isPending && receipt.variables === order.id;
+            const hasFooter = Boolean(next) || order.status === "ready";
             return (
               <OrderCard
                 key={order.id}

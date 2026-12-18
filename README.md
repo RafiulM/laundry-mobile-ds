@@ -14,10 +14,10 @@ pnpm dev
 
 ### Akun demo
 
-| Peran | Nama | Email | Nomor HP | Kata sandi |
-| --- | --- | --- | --- | --- |
-| Pemilik | Yuni Lestari | `owner@kelolalaundry.id` | `0812-9000-1234` | `OwnerLaundry#2026` |
-| Karyawan | Rina Kusuma | `rina@kelolalaundry.id` | `0812-3456-7890` | `StaffLaundry#2026` |
+| Peran    | Nama         | Email                    | Nomor HP         | Kata sandi          |
+| -------- | ------------ | ------------------------ | ---------------- | ------------------- |
+| Pemilik  | Yuni Lestari | `owner@kelolalaundry.id` | `0812-9000-1234` | `OwnerLaundry#2026` |
+| Karyawan | Rina Kusuma  | `rina@kelolalaundry.id`  | `0812-3456-7890` | `StaffLaundry#2026` |
 
 Kata sandi seed bisa dioverride lewat env `SEED_OWNER_PASSWORD` / `SEED_STAFF_PASSWORD` sebelum menjalankan seed pertama kali. Seed bersifat idempoten: akun dan data yang sudah ada tidak diduplikasi.
 

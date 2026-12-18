@@ -69,7 +69,8 @@ export function Chip({
   );
 }
 
-type ButtonVariant = "primary" | "outline" | "soft" | "success" | "danger" | "ghost";
+type ButtonVariant =
+  "primary" | "outline" | "soft" | "success" | "danger" | "ghost";
 type ButtonSize = "sm" | "md" | "lg";
 
 const BUTTON_BASE: Record<ButtonVariant, string> = {
@@ -145,12 +146,13 @@ export function AppButton({
       } ${className}`}
     >
       {loading ? (
-        <ActivityIndicator
-          size="small"
+        <ActivityIndicator size="small" className={BUTTON_ICON[variant]} />
+      ) : icon ? (
+        <Icon
+          as={icon}
+          size={size === "sm" ? 15 : 17}
           className={BUTTON_ICON[variant]}
         />
-      ) : icon ? (
-        <Icon as={icon} size={size === "sm" ? 15 : 17} className={BUTTON_ICON[variant]} />
       ) : null}
       <Text
         className={`font-bold ${BUTTON_TEXT[variant]} ${BUTTON_TEXT_SIZE[size]}`}
@@ -180,7 +182,10 @@ export function Field({
   const Component = multiline ? Textarea : Input;
   return (
     <View className={`gap-1.5 ${className}`}>
-      <Text nativeID={labelId} className="text-xs font-semibold text-muted-foreground">
+      <Text
+        nativeID={labelId}
+        className="text-xs font-semibold text-muted-foreground"
+      >
         {label}
       </Text>
       <Component
@@ -194,7 +199,9 @@ export function Field({
           {error}
         </Text>
       ) : hint ? (
-        <Text className="text-[11px] leading-4 text-muted-foreground">{hint}</Text>
+        <Text className="text-[11px] leading-4 text-muted-foreground">
+          {hint}
+        </Text>
       ) : null}
     </View>
   );
@@ -215,7 +222,9 @@ export function Notice({
         : "bg-muted text-muted-foreground";
   return (
     <View className={`rounded-xl p-3 ${styles}`}>
-      <Text className={`text-xs font-semibold leading-5 ${styles}`}>{children}</Text>
+      <Text className={`text-xs font-semibold leading-5 ${styles}`}>
+        {children}
+      </Text>
     </View>
   );
 }
@@ -378,7 +387,9 @@ export function SelectRow({
       accessibilityRole="button"
       className="flex-row items-center gap-3 border-b border-border bg-card p-3 active:bg-muted"
     >
-      <View className={`size-9 items-center justify-center rounded-xl ${iconClassName}`}>
+      <View
+        className={`size-9 items-center justify-center rounded-xl ${iconClassName}`}
+      >
         <Icon
           as={icon}
           size={18}
@@ -389,15 +400,24 @@ export function SelectRow({
         />
       </View>
       <View className="flex-1 gap-0.5">
-        <Text className="text-sm font-bold leading-5 text-foreground">{title}</Text>
+        <Text className="text-sm font-bold leading-5 text-foreground">
+          {title}
+        </Text>
         {subtitle ? (
-          <Text className="text-[11px] leading-4 text-muted-foreground" numberOfLines={2}>
+          <Text
+            className="text-[11px] leading-4 text-muted-foreground"
+            numberOfLines={2}
+          >
             {subtitle}
           </Text>
         ) : null}
       </View>
       {right ?? (
-        <Icon as={ChevronDown} size={15} className="rotate-[-90deg] text-muted-foreground" />
+        <Icon
+          as={ChevronDown}
+          size={15}
+          className="rotate-[-90deg] text-muted-foreground"
+        />
       )}
     </Pressable>
   );
@@ -407,7 +427,9 @@ export function CheckMark({ label }: { label?: string }) {
   return (
     <View className="flex-row items-center gap-1">
       <Icon as={Check} size={13} className="text-success" />
-      {label ? <Text className="text-[11px] font-semibold text-success">{label}</Text> : null}
+      {label ? (
+        <Text className="text-[11px] font-semibold text-success">{label}</Text>
+      ) : null}
     </View>
   );
 }

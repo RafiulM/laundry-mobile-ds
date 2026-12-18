@@ -303,7 +303,11 @@ export async function createOrder(userId: string, input: CreateOrderInput) {
     .where(eq(customers.id, input.customerId))
     .limit(1);
   if (!customer)
-    throw new HttpError(422, "CUSTOMER_NOT_FOUND", "Pelanggan tidak ditemukan.");
+    throw new HttpError(
+      422,
+      "CUSTOMER_NOT_FOUND",
+      "Pelanggan tidak ditemukan.",
+    );
 
   const serviceIds = [...new Set(input.items.map((item) => item.serviceId))];
   const serviceRows = await db
@@ -311,8 +315,14 @@ export async function createOrder(userId: string, input: CreateOrderInput) {
     .from(services)
     .where(inArray(services.id, serviceIds));
   if (serviceRows.length !== serviceIds.length)
-    throw new HttpError(422, "SERVICE_NOT_FOUND", "Ada layanan yang tidak ditemukan.");
-  const serviceMap = new Map(serviceRows.map((service) => [service.id, service]));
+    throw new HttpError(
+      422,
+      "SERVICE_NOT_FOUND",
+      "Ada layanan yang tidak ditemukan.",
+    );
+  const serviceMap = new Map(
+    serviceRows.map((service) => [service.id, service]),
+  );
 
   let subtotal = 0;
   let estimatedDays = 0;
@@ -349,7 +359,9 @@ export async function createOrder(userId: string, input: CreateOrderInput) {
     );
   const totalAmount = roundMoney(subtotal - discount);
   const receivedAt = new Date();
-  const estimatedDoneAt = new Date(receivedAt.getTime() + estimatedDays * DAY_MS);
+  const estimatedDoneAt = new Date(
+    receivedAt.getTime() + estimatedDays * DAY_MS,
+  );
   const today = jakartaDateString(receivedAt);
   const dayStart = startOfJakartaDay(today);
   const dayEnd = endOfJakartaDay(today);
@@ -359,7 +371,9 @@ export async function createOrder(userId: string, input: CreateOrderInput) {
     const [countRow] = await tx
       .select({ count: sql<number>`count(*)::int` })
       .from(orders)
-      .where(and(gte(orders.receivedAt, dayStart), lt(orders.receivedAt, dayEnd)));
+      .where(
+        and(gte(orders.receivedAt, dayStart), lt(orders.receivedAt, dayEnd)),
+      );
     let sequence = (countRow?.count ?? 0) + 1;
     let orderCode = `KLD-${datePart}-${String(sequence).padStart(3, "0")}`;
     while (true) {
@@ -457,8 +471,7 @@ export async function recordPayment(
       .from(orders)
       .where(eq(orders.id, orderId))
       .limit(1);
-    if (!order)
-      throw new HttpError(404, "NOT_FOUND", "Order tidak ditemukan.");
+    if (!order) throw new HttpError(404, "NOT_FOUND", "Order tidak ditemukan.");
     if (order.status === "cancelled")
       throw new HttpError(422, "ORDER_CANCELLED", "Order sudah dibatalkan.");
     const [paidRow] = await tx
@@ -534,7 +547,9 @@ export async function getOrderReceipt(orderId: string): Promise<ReceiptDto> {
     orderId,
     phone,
     text,
-    whatsappUrl: phone ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}` : "",
+    whatsappUrl: phone
+      ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
+      : "",
   };
 }
 

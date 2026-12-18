@@ -1,8 +1,4 @@
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ReportPeriod } from "@starter/shared/types";
 import type {
   CreateCustomerInput,
@@ -95,14 +91,22 @@ function useOrderInvalidation() {
   const queryClient = useQueryClient();
   return (orderId?: string) => {
     if (orderId)
-      void queryClient.invalidateQueries({ queryKey: laundryKeys.order(orderId) });
+      void queryClient.invalidateQueries({
+        queryKey: laundryKeys.order(orderId),
+      });
     void queryClient.invalidateQueries({
       queryKey: [...laundryKeys.all, "orders"],
     });
     void queryClient.invalidateQueries({ queryKey: laundryKeys.dashboard() });
-    void queryClient.invalidateQueries({ queryKey: [...laundryKeys.all, "report"] });
-    void queryClient.invalidateQueries({ queryKey: [...laundryKeys.all, "customers"] });
-    void queryClient.invalidateQueries({ queryKey: [...laundryKeys.all, "customer"] });
+    void queryClient.invalidateQueries({
+      queryKey: [...laundryKeys.all, "report"],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: [...laundryKeys.all, "customers"],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: [...laundryKeys.all, "customer"],
+    });
   };
 }
 
@@ -123,7 +127,9 @@ export function useUpdateCustomer() {
     mutationFn: ({ id, input }: { id: string; input: UpdateCustomerInput }) =>
       updateCustomer(id, input),
     onSuccess: (_data, { id }) => {
-      void queryClient.invalidateQueries({ queryKey: laundryKeys.customer(id) });
+      void queryClient.invalidateQueries({
+        queryKey: laundryKeys.customer(id),
+      });
       void queryClient.invalidateQueries({
         queryKey: [...laundryKeys.all, "customers"],
       });
@@ -147,8 +153,13 @@ export function useUpdateOrderStatus() {
   const queryClient = useQueryClient();
   const invalidate = useOrderInvalidation();
   return useMutation({
-    mutationFn: ({ id, status }: { id: string; status: Parameters<typeof updateOrderStatus>[1]["status"] }) =>
-      updateOrderStatus(id, { status }),
+    mutationFn: ({
+      id,
+      status,
+    }: {
+      id: string;
+      status: Parameters<typeof updateOrderStatus>[1]["status"];
+    }) => updateOrderStatus(id, { status }),
     onSuccess: (order) => {
       queryClient.setQueryData(laundryKeys.order(order.id), order);
       invalidate(order.id);

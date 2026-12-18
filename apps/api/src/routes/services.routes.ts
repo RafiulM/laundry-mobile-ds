@@ -28,7 +28,10 @@ servicesRouter.post(
   async (req, res) => {
     const input = createServiceSchema.parse(req.body);
     const service = await createService(input);
-    res.status(201).location(`/api/services/${service.id}`).json({ data: service });
+    res
+      .status(201)
+      .location(`/api/services/${service.id}`)
+      .json({ data: service });
   },
 );
 

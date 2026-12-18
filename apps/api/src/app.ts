@@ -103,7 +103,8 @@ export function createApp({
     res.status(403).json({
       error: {
         code: "SIGN_UP_DISABLED",
-        message: "Pendaftaran publik tidak tersedia. Minta pemilik outlet membuatkan akun.",
+        message:
+          "Pendaftaran publik tidak tersedia. Minta pemilik outlet membuatkan akun.",
       },
     });
   });

@@ -236,13 +236,9 @@ export default function ServicesScreen() {
               <View className="flex-row items-center justify-between gap-2 border-t border-border pt-2">
                 <Chip
                   label={service.isActive ? "Aktif" : "Nonaktif"}
-                  className={
-                    service.isActive ? "bg-success-soft" : "bg-muted"
-                  }
+                  className={service.isActive ? "bg-success-soft" : "bg-muted"}
                   textClassName={
-                    service.isActive
-                      ? "text-success"
-                      : "text-muted-foreground"
+                    service.isActive ? "text-success" : "text-muted-foreground"
                   }
                 />
                 <Pressable
@@ -314,7 +310,9 @@ export default function ServicesScreen() {
         </View>
         <View className="flex-row items-center justify-between rounded-xl border border-border bg-muted px-3 py-2.5">
           <View className="flex-1 pr-2">
-            <Text className="text-xs font-bold text-foreground">Layanan ekspres</Text>
+            <Text className="text-xs font-bold text-foreground">
+              Layanan ekspres
+            </Text>
             <Text className="text-[10.5px] text-muted-foreground">
               Ditandai sebagai pengerjaan cepat.
             </Text>
@@ -327,7 +325,9 @@ export default function ServicesScreen() {
         </View>
         <View className="flex-row items-center justify-between rounded-xl border border-border bg-muted px-3 py-2.5">
           <View className="flex-1 pr-2">
-            <Text className="text-xs font-bold text-foreground">Layanan aktif</Text>
+            <Text className="text-xs font-bold text-foreground">
+              Layanan aktif
+            </Text>
             <Text className="text-[10.5px] text-muted-foreground">
               Layanan nonaktif tidak muncul saat mencatat order.
             </Text>

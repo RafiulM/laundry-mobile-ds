@@ -15,7 +15,10 @@ export const services = pgTable("services", {
   id: uuid("id").defaultRandom().primaryKey(),
   name: varchar("name", { length: 80 }).notNull(),
   unit: serviceUnitEnum("unit").notNull(),
-  pricePerUnit: numeric("price_per_unit", { precision: 12, scale: 2 }).notNull(),
+  pricePerUnit: numeric("price_per_unit", {
+    precision: 12,
+    scale: 2,
+  }).notNull(),
   estimatedDays: integer("estimated_days").notNull(),
   isExpress: boolean("is_express").default(false).notNull(),
   isActive: boolean("is_active").default(true).notNull(),

@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Linking, ScrollView, View } from "react-native";
+import {
+  ActivityIndicator,
+  Alert,
+  Linking,
+  ScrollView,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams } from "expo-router";
 import {
@@ -170,9 +176,11 @@ export default function OrderDetailScreen() {
     }
   }
 
-
   return (
-    <View className="flex-1 bg-background" style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
+    <View
+      className="flex-1 bg-background"
+      style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
+    >
       <DetailHeader title={data ? `Order ${data.orderCode}` : "Detail Order"} />
       <ScrollView
         className="flex-1"
@@ -209,11 +217,21 @@ export default function OrderDetailScreen() {
 
               <View className="gap-2 rounded-xl border border-border bg-muted p-3">
                 <View className="flex-row items-center gap-2">
-                  <Icon as={Phone} size={13} className="text-muted-foreground" />
-                  <Text className="text-xs text-foreground">{data.customer.phone}</Text>
+                  <Icon
+                    as={Phone}
+                    size={13}
+                    className="text-muted-foreground"
+                  />
+                  <Text className="text-xs text-foreground">
+                    {data.customer.phone}
+                  </Text>
                 </View>
                 <View className="flex-row items-start gap-2">
-                  <Icon as={CalendarDays} size={13} className="mt-0.5 text-muted-foreground" />
+                  <Icon
+                    as={CalendarDays}
+                    size={13}
+                    className="mt-0.5 text-muted-foreground"
+                  />
                   <View className="flex-1 gap-0.5">
                     <Text className="text-[11px] text-muted-foreground">
                       Diterima {formatDateTimeId(data.receivedAt)} • dicatat{" "}
@@ -261,21 +279,27 @@ export default function OrderDetailScreen() {
 
               <View className="gap-1 border-t border-border pt-2">
                 <View className="flex-row justify-between">
-                  <Text className="text-[11px] text-muted-foreground">Subtotal</Text>
+                  <Text className="text-[11px] text-muted-foreground">
+                    Subtotal
+                  </Text>
                   <Text className="text-[11px] font-semibold text-foreground">
                     {rupiah(data.subtotal)}
                   </Text>
                 </View>
                 {data.discount > 0 ? (
                   <View className="flex-row justify-between">
-                    <Text className="text-[11px] text-muted-foreground">Diskon</Text>
+                    <Text className="text-[11px] text-muted-foreground">
+                      Diskon
+                    </Text>
                     <Text className="text-[11px] font-semibold text-destructive">
                       -{rupiah(data.discount)}
                     </Text>
                   </View>
                 ) : null}
                 <View className="flex-row justify-between">
-                  <Text className="text-xs font-bold text-foreground">Total</Text>
+                  <Text className="text-xs font-bold text-foreground">
+                    Total
+                  </Text>
                   <Text className="text-sm font-extrabold text-foreground">
                     {rupiah(data.totalAmount)}
                   </Text>
@@ -299,7 +323,9 @@ export default function OrderDetailScreen() {
                 <Chip
                   label={PAYMENT_STATUS_LABELS[data.paymentStatus]}
                   className={`mt-1 ${paymentChipClass(data.paymentStatus)}`}
-                  textClassName={paymentChipClass(data.paymentStatus).split(" ")[1]}
+                  textClassName={
+                    paymentChipClass(data.paymentStatus).split(" ")[1]
+                  }
                 />
               </View>
             </Panel>
@@ -314,7 +340,11 @@ export default function OrderDetailScreen() {
                         ? "Tandai sudah diambil"
                         : `Naikkan ke ${ORDER_STATUS_LABELS[next]}`
                     }
-                    variant={next === "ready" || next === "picked_up" ? "success" : "primary"}
+                    variant={
+                      next === "ready" || next === "picked_up"
+                        ? "success"
+                        : "primary"
+                    }
                     icon={next === "picked_up" ? X : undefined}
                     loading={updateStatus.isPending}
                     onPress={() => void advance()}
@@ -341,7 +371,10 @@ export default function OrderDetailScreen() {
                   <AppButton
                     title="Batalkan order"
                     variant="danger"
-                    loading={updateStatus.isPending && updateStatus.variables?.status === "cancelled"}
+                    loading={
+                      updateStatus.isPending &&
+                      updateStatus.variables?.status === "cancelled"
+                    }
                     onPress={confirmCancel}
                   />
                 ) : null}
@@ -358,10 +391,12 @@ export default function OrderDetailScreen() {
                   >
                     <View className="flex-1 gap-0.5">
                       <Text className="text-xs font-bold text-foreground">
-                        {rupiah(payment.amount)} • {PAYMENT_METHOD_LABELS[payment.method]}
+                        {rupiah(payment.amount)} •{" "}
+                        {PAYMENT_METHOD_LABELS[payment.method]}
                       </Text>
                       <Text className="text-[10.5px] text-muted-foreground">
-                        {formatDateTimeId(payment.paidAt)} • diterima {payment.receivedByName}
+                        {formatDateTimeId(payment.paidAt)} • diterima{" "}
+                        {payment.receivedByName}
                       </Text>
                       {payment.notes ? (
                         <Text className="text-[10.5px] text-muted-foreground">
@@ -407,9 +442,7 @@ export default function OrderDetailScreen() {
         visible={payOpen}
         title="Catat pembayaran"
         subtitle={
-          data
-            ? `Sisa tagihan ${rupiah(data.remainingAmount)}`
-            : undefined
+          data ? `Sisa tagihan ${rupiah(data.remainingAmount)}` : undefined
         }
         onClose={() => setPayOpen(false)}
       >

@@ -141,17 +141,25 @@ export default function MoreScreen() {
             </Text>
           </View>
           <View className="flex-1 gap-0.5">
-            <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
+            <Text
+              className="text-sm font-bold text-foreground"
+              numberOfLines={1}
+            >
               {user.name}
             </Text>
-            <Text className="text-[11px] text-muted-foreground" numberOfLines={1}>
+            <Text
+              className="text-[11px] text-muted-foreground"
+              numberOfLines={1}
+            >
               {user.email} • {owner ? "Pemilik" : "Karyawan"}
             </Text>
           </View>
           <Chip
             label={owner ? "Pemilik" : "Karyawan"}
             className={owner ? "bg-primary-soft" : "bg-muted"}
-            textClassName={owner ? "text-primary-strong" : "text-muted-foreground"}
+            textClassName={
+              owner ? "text-primary-strong" : "text-muted-foreground"
+            }
           />
         </View>
         <AppButton

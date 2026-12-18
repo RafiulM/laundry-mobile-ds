@@ -4,7 +4,15 @@ import type {
   PaymentStatus,
 } from "@starter/shared/types";
 
-const WEEKDAYS = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+const WEEKDAYS = [
+  "Minggu",
+  "Senin",
+  "Selasa",
+  "Rabu",
+  "Kamis",
+  "Jumat",
+  "Sabtu",
+];
 const MONTHS = [
   "Jan",
   "Feb",
@@ -83,7 +91,10 @@ export function jakartaDateKey(value: string | Date = new Date()) {
 export function rupiah(value: number) {
   const rounded = Math.round(Number.isFinite(value) ? value : 0);
   const sign = rounded < 0 ? "-" : "";
-  const digits = String(Math.abs(rounded)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const digits = String(Math.abs(rounded)).replace(
+    /\B(?=(\d{3})+(?!\d))/g,
+    ".",
+  );
   return `${sign}Rp ${digits}`;
 }
 
@@ -125,7 +136,11 @@ export function formatRelativeDay(value: string | Date) {
   if (p.year === now.year && p.month === now.month && p.day === now.day)
     return `Hari ini • ${pad(p.hour)}:${pad(p.minute)}`;
   const yesterday = jakartaParts(new Date(Date.now() - 86_400_000));
-  if (p.year === yesterday.year && p.month === yesterday.month && p.day === yesterday.day)
+  if (
+    p.year === yesterday.year &&
+    p.month === yesterday.month &&
+    p.day === yesterday.day
+  )
     return `Kemarin • ${pad(p.hour)}:${pad(p.minute)}`;
   return `${p.day} ${MONTHS[p.month - 1]} • ${pad(p.hour)}:${pad(p.minute)}`;
 }
@@ -158,10 +173,7 @@ export function waLink(phone: string, text?: string) {
 export function itemsSummary(items: OrderDto["items"]) {
   if (!items.length) return "-";
   return items
-    .map(
-      (item) =>
-        `${item.quantity} ${item.unit} ${item.serviceName}`,
-    )
+    .map((item) => `${item.quantity} ${item.unit} ${item.serviceName}`)
     .join(" · ");
 }
 

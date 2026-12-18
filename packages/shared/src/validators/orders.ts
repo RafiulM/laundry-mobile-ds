@@ -48,7 +48,9 @@ export const listOrdersSchema = z
   })
   .strict();
 
-export const updateOrderStatusSchema = z.object({ status: orderStatusSchema }).strict();
+export const updateOrderStatusSchema = z
+  .object({ status: orderStatusSchema })
+  .strict();
 
 export const createPaymentSchema = z
   .object({

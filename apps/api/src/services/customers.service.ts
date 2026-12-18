@@ -31,7 +31,9 @@ function mapCustomer(row: CustomerAggregateRow): CustomerDto {
     notes: row.notes,
     orderCount: Number(row.orderCount),
     totalSpent: toNumber(row.totalSpent),
-    lastOrderAt: row.lastOrderAt ? new Date(row.lastOrderAt).toISOString() : null,
+    lastOrderAt: row.lastOrderAt
+      ? new Date(row.lastOrderAt).toISOString()
+      : null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };

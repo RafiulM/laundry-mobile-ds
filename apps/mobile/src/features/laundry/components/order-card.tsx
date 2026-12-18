@@ -44,21 +44,32 @@ export function OrderCard({
           />
         </View>
         <View className="flex-row items-center justify-between gap-2">
-          <Text className="flex-1 text-sm font-bold text-foreground" numberOfLines={1}>
+          <Text
+            className="flex-1 text-sm font-bold text-foreground"
+            numberOfLines={1}
+          >
             {order.customer.name}
           </Text>
           <Text className="text-sm font-extrabold text-foreground">
             {rupiah(order.totalAmount)}
           </Text>
         </View>
-        <Text className="text-[11.5px] leading-4 text-muted-foreground" numberOfLines={1}>
+        <Text
+          className="text-[11.5px] leading-4 text-muted-foreground"
+          numberOfLines={1}
+        >
           {itemsSummary(order.items)}
         </Text>
         <View className="flex-row items-center justify-between gap-2">
           <View className="flex-row items-center gap-1">
-            <Icon as={CalendarDays} size={12} className="text-muted-foreground" />
+            <Icon
+              as={CalendarDays}
+              size={12}
+              className="text-muted-foreground"
+            />
             <Text className="text-[11px] text-muted-foreground">
-              Est. {formatShortDateId(order.estimatedDoneAt)} • {formatTimeId(order.receivedAt)}
+              Est. {formatShortDateId(order.estimatedDoneAt)} •{" "}
+              {formatTimeId(order.receivedAt)}
             </Text>
           </View>
           <Chip

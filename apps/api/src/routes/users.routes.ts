@@ -7,11 +7,7 @@ import {
 import { getAuth, requireAuth, requirePermission } from "../middleware/auth";
 import { jsonBody } from "../middleware/body";
 import { requireTrustedOrigin } from "../middleware/origin";
-import {
-  createStaff,
-  listUsers,
-  updateUser,
-} from "../services/users.service";
+import { createStaff, listUsers, updateUser } from "../services/users.service";
 
 export const usersRouter = Router();
 usersRouter.use(

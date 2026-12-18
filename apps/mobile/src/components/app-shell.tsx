@@ -1,10 +1,5 @@
 import type { ReactNode } from "react";
-import {
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  View,
-} from "react-native";
+import { Pressable, RefreshControl, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePathname, useRouter } from "expo-router";
 import {
@@ -183,7 +178,10 @@ export function DetailHeader({ title }: { title: string }) {
       >
         <Icon as={ChevronLeft} size={20} className="text-foreground" />
       </Pressable>
-      <Text className="flex-1 text-base font-extrabold tracking-tight" numberOfLines={1}>
+      <Text
+        className="flex-1 text-base font-extrabold tracking-tight"
+        numberOfLines={1}
+      >
         {title}
       </Text>
     </View>

@@ -1,7 +1,4 @@
-import {
-  keepPreviousData,
-  queryOptions,
-} from "@tanstack/react-query";
+import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import type { ReportPeriod } from "@starter/shared/types";
 import type { ListOrdersInput } from "@starter/shared/validators/orders";
 import {
@@ -22,8 +19,7 @@ export const laundryKeys = {
   report: (period: ReportPeriod) =>
     [...laundryKeys.all, "report", period] as const,
   services: () => [...laundryKeys.all, "services"] as const,
-  customers: (q: string) =>
-    [...laundryKeys.all, "customers", q] as const,
+  customers: (q: string) => [...laundryKeys.all, "customers", q] as const,
   customer: (id: string) => [...laundryKeys.all, "customer", id] as const,
   orders: (params: Partial<ListOrdersInput>) =>
     [...laundryKeys.all, "orders", params] as const,

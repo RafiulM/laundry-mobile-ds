@@ -126,7 +126,9 @@ export async function getDashboard(): Promise<DashboardDto> {
   const previousRevenue = toNumber(previousRows[0]?.revenue);
   const changePercent =
     previousRevenue > 0
-      ? Math.round(((weekSummary.revenue - previousRevenue) / previousRevenue) * 100)
+      ? Math.round(
+          ((weekSummary.revenue - previousRevenue) / previousRevenue) * 100,
+        )
       : weekSummary.revenue > 0
         ? 100
         : 0;
@@ -231,7 +233,8 @@ export async function getReport(input: ReportQueryInput): Promise<ReportDto> {
     startDateString = month.start;
     endExclusiveString = month.endExclusive;
     const currentMonth = jakartaDateString().slice(0, 7);
-    label = startDateString.slice(0, 7) === currentMonth ? "Bulan ini" : "Bulan";
+    label =
+      startDateString.slice(0, 7) === currentMonth ? "Bulan ini" : "Bulan";
     range = `${formatShortDateId(startDateString)}–${formatShortDateId(addDaysToDateString(endExclusiveString, -1))}`;
     chartTitle = "Omzet per minggu";
     const weekCount = Math.ceil(month.daysInMonth / 7);
@@ -282,7 +285,10 @@ export async function getReport(input: ReportQueryInput): Promise<ReportDto> {
     .groupBy(orderItems.serviceName)
     .orderBy(desc(sql`count(*)`), desc(sql`sum(${orderItems.subtotal})`))
     .limit(5);
-  const totalTopCount = topRows.reduce((sum, row) => sum + Number(row.count), 0);
+  const totalTopCount = topRows.reduce(
+    (sum, row) => sum + Number(row.count),
+    0,
+  );
   const topServices: ReportTopServiceDto[] = topRows.map((row) => ({
     name: row.name,
     count: Number(row.count),

@@ -18,12 +18,7 @@ export type DataResponse<T> = { data: T };
 export type UserRole = "owner" | "staff";
 export type ServiceUnit = "kg" | "pcs" | "paket";
 export type OrderStatus =
-  | "received"
-  | "washing"
-  | "ironing"
-  | "ready"
-  | "picked_up"
-  | "cancelled";
+  "received" | "washing" | "ironing" | "ready" | "picked_up" | "cancelled";
 export type PaymentStatus = "unpaid" | "partial" | "paid";
 export type PaymentMethod = "cash" | "transfer";
 export type ReportPeriod = "day" | "week" | "month";

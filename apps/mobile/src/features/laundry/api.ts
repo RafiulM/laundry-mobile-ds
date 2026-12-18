@@ -34,15 +34,12 @@ import type {
 import { apiFetch } from "@/lib/api/client";
 
 export function getDashboard(signal?: AbortSignal) {
-  return apiFetch<DataResponse<DashboardDto>>("/api/dashboard", { signal }).then(
-    (response) => response.data,
-  );
+  return apiFetch<DataResponse<DashboardDto>>("/api/dashboard", {
+    signal,
+  }).then((response) => response.data);
 }
 
-export function getReport(
-  period: ReportPeriod,
-  signal?: AbortSignal,
-) {
+export function getReport(period: ReportPeriod, signal?: AbortSignal) {
   return apiFetch<DataResponse<ReportDto>>("/api/reports", {
     query: { period },
     signal,
@@ -135,10 +132,7 @@ export function createOrder(input: CreateOrderInput) {
   }).then((response) => response.data);
 }
 
-export function updateOrderStatus(
-  id: string,
-  input: UpdateOrderStatusInput,
-) {
+export function updateOrderStatus(id: string, input: UpdateOrderStatusInput) {
   return apiFetch<DataResponse<OrderDto>>(
     `/api/orders/${encodeURIComponent(id)}/status`,
     { method: "PATCH", body: input },

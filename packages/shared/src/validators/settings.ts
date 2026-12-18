@@ -13,7 +13,12 @@ export const updateSettingsSchema = z
     address: z.string().trim().min(4).max(300).optional(),
     phone: phone.optional(),
     receiptTemplate: z.string().trim().min(1).max(2000).optional(),
-    defaultDiscount: z.coerce.number().finite().min(0).max(100_000_000).optional(),
+    defaultDiscount: z.coerce
+      .number()
+      .finite()
+      .min(0)
+      .max(100_000_000)
+      .optional(),
   })
   .strict()
   .refine((value) => Object.values(value).some((item) => item !== undefined), {

@@ -10,10 +10,7 @@ import {
 import { orders } from "./orders";
 import { user } from "./user";
 
-export const paymentMethodEnum = pgEnum("payment_method", [
-  "cash",
-  "transfer",
-]);
+export const paymentMethodEnum = pgEnum("payment_method", ["cash", "transfer"]);
 
 export const payments = pgTable(
   "payments",
@@ -27,9 +24,7 @@ export const payments = pgTable(
     receivedBy: text("received_by")
       .notNull()
       .references(() => user.id, { onDelete: "restrict" }),
-    paidAt: timestamp("paid_at", { withTimezone: true })
-      .defaultNow()
-      .notNull(),
+    paidAt: timestamp("paid_at", { withTimezone: true }).defaultNow().notNull(),
     notes: text("notes").default("").notNull(),
   },
   (table) => [index("payments_order_idx").on(table.orderId)],

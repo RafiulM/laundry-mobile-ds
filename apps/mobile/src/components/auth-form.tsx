@@ -1,10 +1,5 @@
 import { useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  View,
-} from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { WashingMachine } from "lucide-react-native";
 import type { DataResponse } from "@starter/shared/types";
 import { AppButton, Field, Notice, Panel } from "@/components/ui-kit";
@@ -54,14 +49,18 @@ export function AuthForm() {
         if (err.code === "BANNED_USER") {
           setError("Akun ini sudah dinonaktifkan. Hubungi pemilik outlet.");
         } else if (err.code === "TOO_MANY_REQUESTS") {
-          setError("Terlalu banyak percobaan masuk. Coba lagi beberapa menit lagi.");
+          setError(
+            "Terlalu banyak percobaan masuk. Coba lagi beberapa menit lagi.",
+          );
         } else if (err.status === 401) {
           setError("Email/HP atau kata sandi salah. Coba lagi.");
         } else {
           setError(err.message);
         }
       } else {
-        setError("Tidak bisa terhubung ke server. Periksa koneksi lalu coba lagi.");
+        setError(
+          "Tidak bisa terhubung ke server. Periksa koneksi lalu coba lagi.",
+        );
       }
     } finally {
       setPending(false);
@@ -81,7 +80,11 @@ export function AuthForm() {
       >
         <View className="gap-3">
           <View className="size-14 items-center justify-center rounded-2xl bg-primary">
-            <Icon as={WashingMachine} size={28} className="text-primary-foreground" />
+            <Icon
+              as={WashingMachine}
+              size={28}
+              className="text-primary-foreground"
+            />
           </View>
           <View className="gap-1">
             <Text className="text-[11px] font-bold uppercase tracking-[1.5px] text-primary-strong">
@@ -145,7 +148,8 @@ export function AuthForm() {
         </Panel>
 
         <Text className="text-center text-xs leading-5 text-muted-foreground">
-          Akun karyawan dibuat oleh pemilik outlet. Tidak ada pendaftaran publik.
+          Akun karyawan dibuat oleh pemilik outlet. Tidak ada pendaftaran
+          publik.
         </Text>
       </ScrollView>
     </KeyboardAvoidingView>

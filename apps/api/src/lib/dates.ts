@@ -2,7 +2,15 @@
 const JAKARTA_OFFSET_MS = 7 * 60 * 60 * 1000;
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
-const WEEKDAYS = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+const WEEKDAYS = [
+  "Minggu",
+  "Senin",
+  "Selasa",
+  "Rabu",
+  "Kamis",
+  "Jumat",
+  "Sabtu",
+];
 const WEEKDAY_SHORT = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 const MONTHS = [
   "Jan",
@@ -85,7 +93,8 @@ export function monthRange(dateString: string) {
   const next = new Date(Date.UTC(year, month, 1));
   const endExclusive = `${next.getUTCFullYear()}-${pad(next.getUTCMonth() + 1)}-01`;
   const daysInMonth = Math.round(
-    (Date.parse(`${endExclusive}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) /
+    (Date.parse(`${endExclusive}T00:00:00Z`) -
+      Date.parse(`${start}T00:00:00Z`)) /
       DAY_MS,
   );
   return { start, endExclusive, daysInMonth, year, month };

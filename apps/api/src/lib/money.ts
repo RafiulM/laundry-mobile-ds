@@ -10,6 +10,9 @@ export function roundMoney(value: number) {
 export function formatRupiah(value: number) {
   const rounded = Math.round(value);
   const sign = rounded < 0 ? "-" : "";
-  const digits = String(Math.abs(rounded)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const digits = String(Math.abs(rounded)).replace(
+    /\B(?=(\d{3})+(?!\d))/g,
+    ".",
+  );
   return `${sign}Rp ${digits}`;
 }
