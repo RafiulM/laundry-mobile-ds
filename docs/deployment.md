@@ -89,6 +89,20 @@ Built in: authenticated and origin-checked API routes, ownership filtered in SQL
 - [ ] Features that create many rows or call paid services have per-user limits.
 - [ ] You decided on email verification and password recovery; neither is configured.
 
+## Hosting the web app
+
+The Expo app also builds for the browser as a static single-page app (`pnpm --filter @starter/mobile build:web`). `apps/mobile/Dockerfile` exports it and serves it with nginx on port 80:
+
+```sh
+docker build -f apps/mobile/Dockerfile \
+  --build-arg EXPO_PUBLIC_API_URL=https://api.example.com -t my-web .
+```
+
+- `EXPO_PUBLIC_API_URL` is a build argument (public, inlined into the bundle). Rebuild the web image when the API origin changes.
+- Host the web app on the same site as the API (e.g. `app.example.com` + `api.example.com`) and add its origin to the API's `TRUSTED_ORIGINS`. The browser keeps the session in an `httpOnly` cookie and sends its own `Origin`; cross-site origins are refused.
+
+On Coolify: PostgreSQL as its own database resource; the API as a Dockerfile application (`apps/api/Dockerfile`, port 4000, post-deployment command `node dist/migrate.js`); the web app as a second Dockerfile application (`apps/mobile/Dockerfile`, port 80, `EXPO_PUBLIC_API_URL` available at build time). The API image also ships `node dist/seed.js` for the demo data.
+
 ## Building the app
 
 Store and internal builds use [EAS](https://docs.expo.dev/build/introduction/) and need an Expo account; nothing here creates one or submits anything for you.

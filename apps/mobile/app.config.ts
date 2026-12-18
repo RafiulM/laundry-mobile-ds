@@ -32,9 +32,10 @@ export default (): ExpoConfig => ({
   name: starter.name,
   slug: starter.id,
   version: "1.0.0",
-  // Native only. Adding web needs react-native-web and a browser origin in
-  // the API's TRUSTED_ORIGINS.
-  platforms: ["ios", "android"],
+  // The web build (`pnpm --filter @starter/mobile build:web`) is a static
+  // single-page app. Its origin must be listed in the API's TRUSTED_ORIGINS
+  // and be on the same site as the API (e.g. app.example.com + api.example.com).
+  platforms: ["ios", "android", "web"],
   // Deep links and the origin the API trusts (`${scheme}://`).
   scheme: starter.scheme,
   orientation: "portrait",
@@ -53,6 +54,11 @@ export default (): ExpoConfig => ({
       monochromeImage: "./assets/images/android-icon-monochrome.png",
     },
     predictiveBackGestureEnabled: false,
+  },
+  web: {
+    bundler: "metro",
+    output: "single",
+    favicon: "./assets/images/icon.png",
   },
   plugins: [
     "expo-router",

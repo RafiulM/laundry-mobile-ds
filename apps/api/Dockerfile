@@ -50,6 +50,10 @@ ENV NODE_ENV=production \
     PORT=4000 \
     HOST=0.0.0.0
 COPY --from=builder --chown=node:node /app/apps/api/dist ./dist
+# Ship the migrations too, so a platform can run `node dist/migrate.js` (and
+# the one-off demo seed, `node dist/seed.js`) inside the running container,
+# e.g. as Coolify's post-deployment command.
+COPY --from=builder --chown=node:node /app/apps/api/drizzle ./drizzle
 USER node
 EXPOSE 4000
 

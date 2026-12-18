@@ -1,4 +1,5 @@
 import * as Linking from "expo-linking";
+import { Platform } from "react-native";
 import type { ApiErrorBody } from "@starter/shared/types";
 import { siteConfig } from "@starter/shared/site";
 import { API_URL } from "@/lib/api-url";
@@ -32,9 +33,13 @@ function appOrigin() {
   return Linking.createURL("", { scheme: siteConfig.scheme });
 }
 
-// Calls the Express API as the signed-in user. The session cookie lives in
-// SecureStore, so it is sent explicitly; credentials: "omit" keeps the native
-// cookie jar from adding a second, stale copy.
+const isWeb = Platform.OS === "web";
+
+// Calls the Express API as the signed-in user. On native the session cookie
+// lives in SecureStore, so it is sent explicitly; credentials: "omit" keeps the
+// native cookie jar from adding a second, stale copy. On the web the browser
+// holds the httpOnly session cookie and sends its own Origin, so the request
+// only needs credentials: "include" (the API allows TRUSTED_ORIGINS via CORS).
 export async function apiFetch<T>(
   path: string,
   { method = "GET", query, body, signal }: ApiRequest = {},
@@ -43,16 +48,16 @@ export async function apiFetch<T>(
   for (const [key, value] of Object.entries(query ?? {}))
     if (value !== undefined) url.searchParams.set(key, String(value));
 
-  const cookie = await authClient.getCookie();
+  const cookie = isWeb ? null : await authClient.getCookie();
   let response: Response;
   try {
     response = await fetch(url.toString(), {
       method,
       signal,
-      credentials: "omit",
+      credentials: isWeb ? "include" : "omit",
       headers: {
         accept: "application/json",
-        "expo-origin": appOrigin(),
+        ...(isWeb ? {} : { "expo-origin": appOrigin() }),
         ...(cookie ? { cookie } : {}),
         ...(body === undefined ? {} : { "content-type": "application/json" }),
       },
