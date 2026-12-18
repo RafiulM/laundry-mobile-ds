@@ -94,13 +94,12 @@ export const env = {
   isTest: values.NODE_ENV === "test",
   browserOrigins,
   // Every origin Better Auth and requireTrustedOrigin accept: the browser
-  // origins, the mobile app's scheme, and, in development only, Expo Go
-  // (exp://<your-ip>:8081). Patterns follow Better Auth's trustedOrigins rules.
-  trustedOrigins: [
-    ...browserOrigins,
-    `${siteConfig.scheme}://`,
-    ...(values.NODE_ENV === "development" ? ["exp://"] : []),
-  ],
+  // origins, the mobile app's scheme, and Expo Go (exp://<host>:8081). Expo Go
+  // stays trusted in production so a released API can be opened from a phone
+  // with the Expo Go client. Browsers send their own Origin header, which wins
+  // over expo-origin, so this does not open browser CSRF. Patterns follow
+  // Better Auth's trustedOrigins rules.
+  trustedOrigins: [...browserOrigins, `${siteConfig.scheme}://`, "exp://"],
   logLevel:
     values.LOG_LEVEL ??
     (values.NODE_ENV === "production"
