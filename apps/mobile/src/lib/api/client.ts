@@ -63,7 +63,7 @@ export async function apiFetch<T>(
     throw new ApiError(
       0,
       "NETWORK_ERROR",
-      "We couldn't reach the server. Check your connection and try again.",
+      "Tidak bisa terhubung ke server. Periksa koneksi lalu coba lagi.",
     );
   }
 
@@ -88,5 +88,5 @@ export function errorMessage(error: unknown) {
     const field = error.details?.[0];
     return field?.field ? `${field.field}: ${field.message}` : error.message;
   }
-  return "Something went wrong. Try again.";
+  return "Terjadi kesalahan. Coba lagi.";
 }

@@ -1,28 +1,19 @@
 import { useState } from "react";
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   View,
 } from "react-native";
-import { Link } from "expo-router";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { WashingMachine } from "lucide-react-native";
+import { AppButton, Field, Notice, Panel } from "@/components/ui-kit";
+import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { authClient } from "@/lib/auth-client";
 
-// pnpm test:e2e sets EXPO_PUBLIC_E2E. iOS answers a secure password field
-// with strong-password and save-password sheets, system UI that Maestro cannot
-// dismiss, so test runs use a plain field. Every other build is unchanged.
-const e2e = process.env.EXPO_PUBLIC_E2E === "1";
-
-// Sign-in and sign-up. On success the session updates and the root layout's
-// guards move the user into the app; no navigation happens here.
-export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
-  const signingUp = mode === "sign-up";
-  const [name, setName] = useState("");
+// Sign-in only: this is an internal outlet app, so accounts are created by the
+// owner (or seeded) instead of a public sign-up screen.
+export function AuthForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
@@ -33,28 +24,26 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
     setPending(true);
     setError("");
     try {
-      const credentials = { email: email.trim(), password };
-      const result = signingUp
-        ? await authClient.signUp.email({ ...credentials, name: name.trim() })
-        : await authClient.signIn.email(credentials);
-      if (result.error)
-        setError(
-          signingUp
-            ? result.error.message ||
-                "We couldn't create your account. Please try again."
-            : "We couldn't sign you in. Check your email and password and try again.",
-        );
+      const result = await authClient.signIn.email({
+        email: email.trim().toLowerCase(),
+        password,
+      });
+      if (result.error) {
+        const message = result.error.message ?? "";
+        if (/banned/i.test(message)) {
+          setError("Akun ini sudah dinonaktifkan. Hubungi pemilik outlet.");
+        } else {
+          setError("Email atau kata sandi salah. Coba lagi.");
+        }
+      }
     } catch {
-      setError(
-        "We couldn't reach the server. Check your connection and try again.",
-      );
+      setError("Tidak bisa terhubung ke server. Periksa koneksi lalu coba lagi.");
     } finally {
       setPending(false);
     }
   }
 
-  const incomplete =
-    !email.trim() || password.length < 8 || (signingUp && !name.trim());
+  const incomplete = !email.trim() || password.length < 1;
 
   return (
     <KeyboardAvoidingView
@@ -62,112 +51,78 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView
-        contentContainerClassName="flex-grow justify-center gap-8 p-6"
+        contentContainerClassName="flex-grow justify-center gap-6 p-5"
         keyboardShouldPersistTaps="handled"
       >
         <View className="gap-3">
-          <Text className="text-sm font-medium text-muted-foreground">
-            {signingUp ? "A place to begin" : "Good to see you"}
-          </Text>
-          <Text className="text-3xl font-semibold tracking-tight">
-            {signingUp ? "Create your account" : "Welcome back"}
-          </Text>
-          <Text className="text-base leading-7 text-muted-foreground">
-            {signingUp
-              ? "One small step. Then make this app your own."
-              : "Sign in to pick up where you left off."}
-          </Text>
-        </View>
-        <View className="gap-5" aria-busy={pending}>
-          {signingUp && (
-            <View className="gap-2">
-              <Label nativeID="name-label">Name</Label>
-              <Input
-                aria-labelledby="name-label"
-                testID="name"
-                value={name}
-                onChangeText={setName}
-                autoComplete="name"
-                textContentType="name"
-                placeholder="Your name"
-                maxLength={100}
-                editable={!pending}
-              />
-            </View>
-          )}
-          <View className="gap-2">
-            <Label nativeID="email-label">Email</Label>
-            <Input
-              aria-labelledby="email-label"
-              testID="email"
-              value={email}
-              onChangeText={setEmail}
-              autoCapitalize="none"
-              autoComplete="email"
-              keyboardType="email-address"
-              textContentType="emailAddress"
-              placeholder="you@example.com"
-              maxLength={254}
-              editable={!pending}
-            />
+          <View className="size-14 items-center justify-center rounded-2xl bg-primary">
+            <Icon as={WashingMachine} size={28} className="text-primary-foreground" />
           </View>
-          <View className="gap-2">
-            <Label nativeID="password-label">Password</Label>
-            <Input
-              aria-labelledby="password-label"
-              testID="password"
-              value={password}
-              onChangeText={setPassword}
-              {...(e2e
-                ? { autoCapitalize: "none", autoComplete: "off" }
-                : {
-                    secureTextEntry: true,
-                    textContentType: signingUp ? "newPassword" : "password",
-                    autoComplete: signingUp
-                      ? "new-password"
-                      : "current-password",
-                  })}
-              maxLength={128}
-              editable={!pending}
-              onSubmitEditing={incomplete ? undefined : submit}
-            />
-            {signingUp && (
-              <Text className="text-sm text-muted-foreground">
-                Use at least 8 characters.
-              </Text>
-            )}
+          <View className="gap-1">
+            <Text className="text-[11px] font-bold uppercase tracking-[1.5px] text-primary-strong">
+              Kelola Laundry
+            </Text>
+            <Text className="text-[28px] font-extrabold leading-tight tracking-tight text-foreground">
+              Masuk ke aplikasi
+            </Text>
+            <Text className="text-sm leading-6 text-muted-foreground">
+              Catat order, pantau antrian cucian, dan kelola pembayaran outlet
+              langsung dari HP.
+            </Text>
           </View>
-          {error ? (
-            <Text
-              role="alert"
-              className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm leading-6 text-destructive"
-            >
-              {error}
-            </Text>
-          ) : null}
-          <Button size="lg" onPress={submit} disabled={pending || incomplete}>
-            {pending ? (
-              <ActivityIndicator className="text-primary-foreground" />
-            ) : null}
-            <Text>
-              {pending
-                ? "Please wait…"
-                : signingUp
-                  ? "Create account"
-                  : "Sign in"}
-            </Text>
-          </Button>
         </View>
-        <View className="flex-row justify-center gap-1">
-          <Text className="text-sm text-muted-foreground">
-            {signingUp ? "Already have an account?" : "New here?"}
-          </Text>
-          <Link href={signingUp ? "/sign-in" : "/sign-up"} replace>
-            <Text className="text-sm font-medium underline">
-              {signingUp ? "Sign in" : "Create an account"}
-            </Text>
-          </Link>
-        </View>
+
+        <Panel className="gap-4 p-4">
+          <Field
+            label="Email"
+            labelId="login-email"
+            testID="email"
+            value={email}
+            onChangeText={(value) => {
+              setEmail(value);
+              setError("");
+            }}
+            autoCapitalize="none"
+            autoComplete="email"
+            keyboardType="email-address"
+            textContentType="emailAddress"
+            placeholder="nama@outlet.id"
+            maxLength={254}
+            editable={!pending}
+          />
+          <Field
+            label="Kata sandi"
+            labelId="login-password"
+            testID="password"
+            value={password}
+            onChangeText={(value) => {
+              setPassword(value);
+              setError("");
+            }}
+            secureTextEntry
+            autoCapitalize="none"
+            autoComplete="current-password"
+            textContentType="password"
+            placeholder="Masukkan kata sandi"
+            maxLength={128}
+            editable={!pending}
+            onSubmitEditing={incomplete ? undefined : submit}
+            returnKeyType="done"
+          />
+          {error ? <Notice tone="error">{error}</Notice> : null}
+          <AppButton
+            title={pending ? "Memproses…" : "Masuk"}
+            onPress={submit}
+            size="lg"
+            loading={pending}
+            disabled={incomplete}
+            testID="login-submit"
+          />
+        </Panel>
+
+        <Text className="text-center text-xs leading-5 text-muted-foreground">
+          Akun karyawan dibuat oleh pemilik outlet. Tidak ada pendaftaran publik.
+        </Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );

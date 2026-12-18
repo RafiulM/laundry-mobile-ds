@@ -6,6 +6,10 @@ export const user = pgTable("user", {
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").default(false).notNull(),
   image: text("image"),
+  phone: text("phone").default("").notNull(),
+  // Better Auth admin plugin treats banned accounts as unable to sign in.
+  // The app mirrors isActive with banned when an owner deactivates a staff account.
+  isActive: boolean("is_active").default(true).notNull(),
   // Better Auth admin plugin. `role` holds one name, or several separated by
   // commas. Signup cannot set it; see packages/shared/src/permissions.ts.
   role: text("role"),

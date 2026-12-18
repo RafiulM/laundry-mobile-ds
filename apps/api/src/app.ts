@@ -95,9 +95,22 @@ export function createApp({
     next();
   });
 
-  // Better Auth owns /api/auth/*: sign-up, sign-in, session, sign-out, admin.
-  // It reads the raw body itself, so no JSON parser may run before it, and
-  // limitAuthBody caps that body's size first.
+  // This is an internal outlet app: no public registration. Accounts are
+  // seeded (owner) or created by the owner through /api/users. The API tests
+  // still use Better Auth's sign-up helper, hence the isTest exception.
+  app.use("/api/auth/sign-up", (_req, res, next) => {
+    if (env.isTest) return next();
+    res.status(403).json({
+      error: {
+        code: "SIGN_UP_DISABLED",
+        message: "Pendaftaran publik tidak tersedia. Minta pemilik outlet membuatkan akun.",
+      },
+    });
+  });
+
+  // Better Auth owns /api/auth/*: sign-in, session, sign-out. It reads the raw
+  // body itself, so no JSON parser may run before it, and limitAuthBody caps
+  // that body's size first.
   app.all("/api/auth/*splat", limitAuthBody, toNodeHandler(auth));
 
   app.use("/api", apiRouter);

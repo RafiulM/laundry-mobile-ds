@@ -1,4 +1,18 @@
-# Express Expo Postgres — ngodingpakeai starters
+# Kelola Laundry
+
+Aplikasi internal satu outlet laundry di atas **Express 5 API + Expo (React Native) + PostgreSQL**. PRD ada di BikinPakeAI; implementasi ini mencakup login internal, manajemen pengguna, pengaturan outlet, layanan & harga, pelanggan, pencatatan order dengan hitung otomatis di server, antrian status bertahap, pembayaran bertahap, nota WhatsApp, dashboard pemilik, dan laporan periode.
+
+## Demo lokal
+
+```sh
+pnpm run setup
+pnpm db:seed
+pnpm dev
+```
+
+`pnpm db:seed` membuat akun pemilik + karyawan, 6 layanan, 8 pelanggan, dan 22 order contoh (lihat `apps/api/src/seed.ts`). Aplikasi mobile ada di Expo Go; login memakai email + kata sandi. Tidak ada pendaftaran publik.
+
+## Isi template
 
 A monorepo starter with an **Express 5 API** and an **Expo (React Native) mobile app**, sharing one TypeScript contract:
 

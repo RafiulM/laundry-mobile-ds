@@ -3,50 +3,67 @@
 @tailwind utilities;
 
 /* Theme tokens (HSL channels), used through tailwind.config.js colors.
-   Keep src/lib/theme.ts in sync for navigation chrome. */
+   Keep src/lib/theme.ts in sync for navigation chrome.
+   Palette follows the Kelola Laundry prototype (teal + warm accent). */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
+    --background: 165 20% 96.1%;
+    --foreground: 192 41% 12%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
+    --card-foreground: 192 41% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
-    --primary: 0 0% 9%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 63%;
-    --radius: 0.625rem;
+    --popover-foreground: 192 41% 12%;
+    --primary: 176 78.4% 27.3%;
+    --primary-foreground: 0 0% 100%;
+    --primary-soft: 171 46.3% 92%;
+    --primary-strong: 176 81.5% 21.2%;
+    --secondary: 171 46.3% 92%;
+    --secondary-foreground: 176 81.5% 21.2%;
+    --muted: 163 25.9% 94.7%;
+    --muted-foreground: 192 16.7% 40%;
+    --accent: 171 46.3% 92%;
+    --accent-foreground: 176 81.5% 21.2%;
+    --destructive: 349 62.3% 46.9%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 160 20% 88.2%;
+    --input: 161 18.4% 79.8%;
+    --ring: 176 78.4% 27.3%;
+    --success: 158 80.7% 26.5%;
+    --success-foreground: 0 0% 100%;
+    --success-soft: 152 51.4% 92.7%;
+    --warning: 31 88.8% 34.9%;
+    --warning-foreground: 0 0% 100%;
+    --warning-soft: 36 88.2% 93.3%;
+    --radius: 0.9rem;
   }
 
   .dark:root {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 70.9% 59.4%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 300 0% 45%;
+    --background: 188 45% 6%;
+    --foreground: 170 20% 95%;
+    --card: 188 35% 9%;
+    --card-foreground: 170 20% 95%;
+    --popover: 188 35% 9%;
+    --popover-foreground: 170 20% 95%;
+    --primary: 174 60% 45%;
+    --primary-foreground: 188 50% 8%;
+    --primary-soft: 178 38% 16%;
+    --primary-strong: 170 55% 65%;
+    --secondary: 185 30% 16%;
+    --secondary-foreground: 169 45% 86%;
+    --muted: 188 28% 13%;
+    --muted-foreground: 185 15% 64%;
+    --accent: 188 28% 16%;
+    --accent-foreground: 170 20% 95%;
+    --destructive: 350 70% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 188 24% 20%;
+    --input: 188 24% 24%;
+    --ring: 174 60% 45%;
+    --success: 155 55% 52%;
+    --success-foreground: 155 60% 8%;
+    --success-soft: 155 40% 15%;
+    --warning: 35 85% 62%;
+    --warning-foreground: 35 60% 8%;
+    --warning-soft: 35 45% 17%;
   }
 }

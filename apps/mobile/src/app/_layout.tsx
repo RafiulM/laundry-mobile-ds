@@ -6,9 +6,8 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { SplashScreen, Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useColorScheme } from "nativewind";
-import { roleHasPermission } from "@starter/shared/permissions";
-import { siteConfig } from "@starter/shared/site";
 import { authClient } from "@/lib/auth-client";
+import { isOwnerRole } from "@/components/app-shell";
 import { createQueryClient } from "@/lib/query-client";
 import { NAV_THEME } from "@/lib/theme";
 
@@ -32,10 +31,7 @@ export default function RootLayout() {
   }, [userId, queryClient]);
 
   const signedIn = Boolean(session);
-  // Hiding a screen is presentation only: the admin API checks every request.
-  const isAdmin = roleHasPermission(session?.user.role, {
-    notes: ["read-any"],
-  });
+  const isOwner = isOwnerRole(session?.user.role);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -43,17 +39,24 @@ export default function RootLayout() {
         value={NAV_THEME[colorScheme === "dark" ? "dark" : "light"]}
       >
         <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
-        <Stack>
+        <Stack screenOptions={{ headerShown: false }}>
           <Stack.Protected guard={signedIn} redirectTo="/sign-in">
-            <Stack.Screen name="index" options={{ title: siteConfig.name }} />
-            <Stack.Screen name="notes" options={{ title: "Notes" }} />
-            <Stack.Protected guard={isAdmin} redirectTo="/">
-              <Stack.Screen name="admin" options={{ title: "Admin" }} />
+            <Stack.Screen name="index" />
+            <Stack.Screen name="order" />
+            <Stack.Screen name="queue" />
+            <Stack.Screen name="customers" />
+            <Stack.Screen name="order/[id]" />
+            <Stack.Screen name="more" />
+            <Stack.Protected guard={isOwner} redirectTo="/order">
+              <Stack.Screen name="home" />
+              <Stack.Screen name="services" />
+              <Stack.Screen name="reports" />
+              <Stack.Screen name="settings" />
+              <Stack.Screen name="users" />
             </Stack.Protected>
           </Stack.Protected>
           <Stack.Protected guard={!signedIn} redirectTo="/">
-            <Stack.Screen name="sign-in" options={{ headerShown: false }} />
-            <Stack.Screen name="sign-up" options={{ headerShown: false }} />
+            <Stack.Screen name="sign-in" />
           </Stack.Protected>
         </Stack>
         <PortalHost />

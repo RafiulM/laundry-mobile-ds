@@ -26,12 +26,12 @@ export function ListState({
       <View className="items-start gap-3 py-6" role="alert">
         <Text className="text-sm text-destructive">{errorMessage(error)}</Text>
         <Button variant="outline" size="sm" onPress={onRetry}>
-          <Text>Try again</Text>
+          <Text>Coba lagi</Text>
         </Button>
       </View>
     );
   return (
-    <Text className="py-6 text-center text-sm text-muted-foreground">
+    <Text className="py-6 text-center text-sm leading-6 text-muted-foreground">
       {empty}
     </Text>
   );

@@ -8,6 +8,8 @@ import {
 } from "drizzle-orm/pg-core";
 import { user } from "./user";
 
+// Legacy template demo table. The app no longer exposes Notes; kept here only
+// so the generated laundry migration does not turn into a rename prompt.
 export const notes = pgTable(
   "notes",
   {

@@ -4,43 +4,46 @@ import { adminAc, defaultStatements } from "better-auth/plugins/admin/access";
 // Shared by the API (authoritative checks) and the mobile app (UI-only checks).
 // Keep this file free of secrets and server-only imports.
 //
-// Every resource an action can target. `defaultStatements` covers Better Auth's
-// own user and session management; add a key per resource your app owns.
-// Name actions for what they let someone do to *other people's* rows: owners
-// already reach their own data through the session, so a role only has to grant
-// the extra reach. Add a resource here first, then give roles a subset below.
+// Laundry roles:
+// - staff: can record orders, update statuses, record payments, manage customers.
+// - owner: can do everything staff can, plus manage services, outlet settings,
+//   staff accounts, and read reports.
 export const statement = {
   ...defaultStatements,
-  notes: ["read-any", "delete-any"],
+  laundry: [
+    "manage-services",
+    "manage-users",
+    "manage-settings",
+    "read-reports",
+  ],
 } as const;
 
 export const ac = createAccessControl(statement);
 
-// A role is a subset of the statement. Keep `user` deliberately empty: the
-// signed-in default should be able to do nothing beyond its own records.
 export const roles = {
-  user: ac.newRole({ notes: [] }),
-  admin: ac.newRole({
+  staff: ac.newRole({ laundry: [] }),
+  owner: ac.newRole({
     ...adminAc.statements,
-    notes: ["read-any", "delete-any"],
+    laundry: [
+      "manage-services",
+      "manage-users",
+      "manage-settings",
+      "read-reports",
+    ],
   }),
 } as const;
 
 export type AppRole = keyof typeof roles;
 
-// Roles live in the `user.role` column as a string. Better Auth reads a
-// comma-separated list, so "admin,support" grants the union of both.
-export const DEFAULT_ROLE = "user" satisfies AppRole;
-export const ADMIN_ROLES = ["admin"] satisfies AppRole[];
+// New accounts get the staff role; owner is granted by seed or by an owner.
+export const DEFAULT_ROLE = "staff" satisfies AppRole;
+export const OWNER_ROLE = "owner" satisfies AppRole;
+export const ADMIN_ROLES = ["owner"] satisfies AppRole[];
 
-// The shape accepted by permission checks, e.g. { notes: ["read-any"] }.
 export type Permissions = Partial<{
   [Resource in keyof typeof statement]: (typeof statement)[Resource][number][];
 }>;
 
-// Local check against the declared roles, for hiding UI and for screen guards in
-// the mobile app. The API never relies on it: it asks Better Auth, which reads the
-// stored role on every request.
 export function roleHasPermission(
   role: string | null | undefined,
   permissions: Permissions,
